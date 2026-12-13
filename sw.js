@@ -1,4 +1,4 @@
-const C='marcinha-v12';const A=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
+const C='marcinha-v13';const A=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 // página: rede primeiro (pega versão nova quando há internet), cache se estiver offline; demais arquivos: cache primeiro

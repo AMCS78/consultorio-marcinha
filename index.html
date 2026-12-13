@@ -336,7 +336,7 @@ body{position:relative;z-index:0}
     <div class="field"><label>Valor da Sessão (R$)</label><input id="f-valor" type="number" step="0.01"></div>
     <div class="field"><label>Situação</label><select id="f-sit"><option value="ativo">Ativa</option><option value="suspenso">Suspensa</option></select></div>
   </div>
-  <div class="field"><label>Início na Agenda</label><input id="f-desde" type="date"></div>
+  <div class="field"><label>Início na Agenda (primeiro dia de atendimento)</label><input id="f-desde" type="date"></div>
   <div class="row" style="margin-top:6px">
     <button class="btn danger" id="m-pac-del" onclick="retirarPaciente()">Retirar da Agenda</button>
     <button class="btn" id="m-pac-blq" onclick="bloquearDoModal()">🔒 Bloquear Horário</button>
@@ -529,6 +529,8 @@ function semearFeriados(){db.cal=db.cal||{};db.semeados=db.semeados||{};const y0
   for(const y of [y0,y0+1]){if(db.semeados[y])continue;db.semeados[y]=1;
     feriadosConhecidos(y).forEach(([ds,tipo,desc])=>{if(!db.cal[ds]){db.cal[ds]={tipo,desc,auto:1};n++}})}
   if(n)salvar()}
+function corrigirInicio(){ // 13/12/26: pacientes cadastradas no 1º dia de uso ficaram com início = data do cadastro; a base começa em 01/12/2026
+  if(db.fixInicio1)return;db.pac.forEach(p=>{if(p.desde&&p.desde>='2026-12-02'&&p.desde<='2026-12-15')p.desde='2026-12-01'});db.fixInicio1=1;salvar()}
 function migrarCal(){ // períodos antigos (de–até) viram dias; Ponte vira Recesso
   if(db.cal&&!db.folgas)return;db.cal=db.cal||{};
   (db.folgas||[]).slice().sort((x,y)=>(y.tipo==='Feriado')-(x.tipo==='Feriado')).forEach(f=>{for(let d=parse(f.de);iso(d)<=f.ate;d.setDate(d.getDate()+1)){const ds=iso(d),w=d.getDay();if((w===0||w===6)&&f.tipo!=='Feriado')continue;
@@ -594,7 +596,7 @@ function bloquearDoModal(){bloquear(editSlot.d,editSlot.i,true)}
 function abrirPaciente(id,dia,slot){
   editId=id||null;editSlot=id?null:(slot!=null?{d:dia,i:slot}:null);const p=id?db.pac.find(x=>x.id===id):{nome:'',dia:dia||1,slot:slot!=null?slot:null,valor:db.cfg.valor,sit:'ativo'};
   document.getElementById('m-pac-blq').style.display=editSlot?'':'none';
-  document.getElementById('m-pac-t').textContent=id?'Editar paciente':'Nova paciente';
+  document.getElementById('m-pac-t').textContent=id?'Editar Paciente':'Novo Paciente';
   document.getElementById('m-pac-del').style.display=id?'':'none';
   document.getElementById('f-nome').value=p.nome;
   const fd=document.getElementById('f-dia');fd.innerHTML=[1,2,3,4,5].map(d=>'<option value="'+d+'"'+(d===p.dia?' selected':'')+'>'+DIAS[d]+'</option>').join('');
@@ -964,7 +966,7 @@ function sairConsulta(){state.consulta=null;document.getElementById('consulta-fa
 function substituirDados(){const {d}=state.imp;fechar('m-imp');if(state.consulta)sairConsulta();db=d;salvar();migrarCal();render();toast('Dados deste aparelho substituídos pelo backup')}
 document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
 
-let db_demoLimpar=0;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}carregar();migrarCal();semearFeriados();if(db_demoLimpar){Object.keys(db.reg).forEach(k=>{if(folgaDe(k.slice(0,10)))delete db.reg[k]});salvar()}irHoje();render();
+let db_demoLimpar=0;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}carregar();migrarCal();semearFeriados();corrigirInicio();if(db_demoLimpar){Object.keys(db.reg).forEach(k=>{if(folgaDe(k.slice(0,10)))delete db.reg[k]});salvar()}irHoje();render();
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));</script>
 </body>
