@@ -320,14 +320,17 @@ body{position:relative;z-index:0}
     <div class="sub" style="margin-bottom:8px" id="cap-sub"></div>
     <div style="overflow-x:auto"><table id="cap-tab" class="efet"></table></div>
   </div>
+  <div class="card" style="margin-top:14px"><h3 style="margin:0 0 8px">Legenda</h3><div id="cap-leg" class="sub" style="line-height:1.7"></div></div>
   </div>
   <div class="fsub" data-s="clt">
   <div class="card" style="margin-top:14px">
-    <div class="row" style="margin-bottom:6px"><h3 style="margin:0">Salário Equivalente CLT · <span id="clt-tit"></span></h3><span class="spacer"></span><label class="sub">Mês</label><select id="clt-mes" onchange="state.cltMes=this.value;renderFin()"></select><label class="sub">Ano</label><select id="clt-ano" onchange="state.cltMes=this.value+'-01';renderFin()"></select></div>
+    <div class="row" style="margin-bottom:6px"><h3 style="margin:0">Salário Equivalente CLT · <span id="clt-tit"></span></h3><span class="spacer"></span><label class="sub">Mês</label><select id="clt-mes" onchange="state.cltMes=this.value;renderFin()"></select><label class="sub">Ano</label><select id="clt-ano" onchange="state.cltMes=this.value+'-01'<mesInicial()?mesInicial():this.value+'-01';renderFin()"></select></div>
     <div class="sub" style="margin-bottom:8px">Como PJ, não há 13º, 1/3 de férias nem FGTS. Por isso, cada real líquido recebido já precisa conter essas reservas. A tabela separa o valor recebido em um salário equivalente e no que se deve guardar para cada item.</div>
     <div style="overflow-x:auto"><table id="clt-tab" class="efet"></table></div>
     <div class="note" style="margin-top:8px">Conta: Salário = Líquido ÷ 1,2. Isso porque o salário (S) mais 13º (S/12), mais 1/3 de férias (S/36), mais FGTS de 8% sobre tudo isso (0,08 × S × 40/36) somam exatamente 1,2 × S. É uma comparação aproximada: um salário CLT ainda teria desconto de INSS e IR do empregado, e não estão incluídos a multa de 40% do FGTS nem outros benefícios.</div>
-    <h3 style="margin:18px 0 6px">Como o Líquido se Divide</h3>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3 style="margin:0 0 6px">Como o Líquido se Divide</h3>
     <div style="overflow-x:auto"><table class="efet"><thead><tr><th>Item</th><th class="num">Percentual Simples (sobre o Salário)</th><th class="num">Percentual Combinado (sobre o Líquido)</th></tr></thead><tbody>
       <tr><td>Salário Equivalente CLT</td><td class="num">100,00%</td><td class="num">83,33%</td></tr>
       <tr><td>13º Salário (1/12)</td><td class="num">8,33%</td><td class="num">6,94%</td></tr>
@@ -425,12 +428,8 @@ body{position:relative;z-index:0}
 <!-- modal config -->
 <div class="modal-bg" id="m-cfg"><div class="modal">
   <h2>Ajustes</h2>
-  <div class="two">
-    <div class="field"><label>Imposto (%)</label><input id="c-imp" type="number" step="0.1"></div>
-    <div class="field"><label>Valor Padrão da Sessão</label><input id="c-val" type="number" step="0.01"></div>
-  </div>
-  <div class="field"><label>Meta Líquida Mensal (R$)</label><input id="c-meta" type="number" step="10"></div>
-  <div class="row"><button class="btn danger" onclick="resetDemo()">Recarregar Dados de Exemplo</button><span class="spacer"></span><button class="btn" onclick="fechar('m-cfg')">Cancelar</button><button class="btn primary" onclick="salvarConfig()">Salvar</button></div>
+  <div class="field"><label>Imposto</label><input id="c-imp" type="number" step="0.1" min="0" max="100"><div class="sub" style="margin-top:4px">Percentual descontado do bruto para chegar ao líquido.</div></div>
+  <div class="row"><span class="spacer"></span><button class="btn" onclick="fechar('m-cfg')">Cancelar</button><button class="btn primary" onclick="salvarConfig()">Salvar</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
 <!-- importar backup -->
@@ -1025,19 +1024,24 @@ function blocoMeta(mes,taxa,ativas){
   else{r='Para ganhar '+B(brl(meta))+' líquidos por mês, precisa-se de '+B(N+' horários semanais fixos com paciente')+'. Hoje são '+B(ativas)+' ocupados';
     if(N<=ativas)r+=': a meta já está coberta pela agenda atual 🎉.';
     else if(N<=maxH)r+='; faltam '+B((N-ativas)+' paciente'+(N-ativas>1?'s':''))+', e há '+livres+' vaga'+(livres===1?'':'s')+' livre'+(livres===1?'':'s')+'.';
-    else r+=' e só há '+livres+' vaga'+(livres===1?'':'s')+' livre'+(livres===1?'':'s')+': a agenda atual não comporta a meta. Com todos os '+maxH+' horários ocupados, o líquido estimado é '+B(brl(porH*maxH))+' por mês.'}
+    else{r+=' e só há '+livres+' vaga'+(livres===1?'':'s')+' livre'+(livres===1?'':'s')+': os horários liberados não comportam a meta. Com todos os '+maxH+' ocupados, o líquido estimado é '+B(brl(porH*maxH))+' por mês.';
+      const falta=N-maxH,bl=[];[1,2,3,4,5].forEach(d=>{const c=diaCfg(d),todo=c.bloq.length>=NSLOT;grade(d).filter(x=>x.bloq).forEach(x=>bl.push({d,hora:x.hora,i:x.i,todo}))});
+      bl.sort((a,b)=>(a.todo-b.todo)||(a.i-b.i)||(a.d-b.d));const sug=bl.slice(0,falta);
+      if(!bl.length)r+=' Não há horários bloqueados para liberar.';
+      else if(falta>bl.length)r+=' Mesmo liberando todos os '+bl.length+' horários bloqueados, faltariam '+(falta-bl.length)+' horários semanais: seria preciso rever a meta ou o valor da sessão.';
+      else r+='<br><br>💡 Para alcançar a meta, seria preciso liberar '+B(falta+' horário'+(falta>1?'s':'')+' bloqueado'+(falta>1?'s':''))+' (e ocupá-'+(falta>1?'los':'lo')+'). Sugestão, começando pelos dias em que já há atendimento: '+sug.map(x=>DIAS[x.d]+' '+x.hora).join(', ')+'.'}}
   return '<div><h3 style="margin:0 0 8px">Meta Líquida e Horários Necessários</h3>'+
     '<div class="row" style="gap:8px;margin-bottom:8px"><label class="sub" for="fin-meta">Meta Líquida Mensal (R$)</label><input id="fin-meta" type="number" step="100" min="0" style="width:130px" value="'+meta+'" onchange="db.cfg.meta=+this.value||0;salvar();renderFin()"></div>'+
     '<div class="sub">'+r+'</div>'+
     '<div class="sub" style="margin-top:8px">Agenda atual: cerca de '+B(brl(atual))+' líquidos por mês.</div>'+
-    '<div class="note" style="margin-top:8px">Conta: meta ÷ (menor valor de sessão '+brl(vmin)+' × 0,9 × Efetividade da Agenda '+pct(t)+(est?' estimada, ainda sem histórico':' apurada no ano')+' × '+sem.toLocaleString('pt-BR',{maximumFractionDigits:2})+' semanas abertas por mês). As semanas abertas já descontam feriados, recessos e férias do ano, que, para PJ, são perda.</div></div>'}
+    '<div class="note" style="margin-top:8px">Conta: meta ÷ (menor valor de sessão '+brl(vmin)+' × '+String(1-db.cfg.imposto/100).replace('.',',')+' × Efetividade da Agenda '+pct(t)+(est?' estimada, ainda sem histórico':' apurada no ano')+' × '+sem.toLocaleString('pt-BR',{maximumFractionDigits:2})+' semanas abertas por mês). As semanas abertas já descontam feriados, recessos e férias do ano, que, para PJ, são perda.</div></div>'}
 function setFinSub(k){state.finSub=k;document.querySelectorAll('#fin-subs button').forEach(b=>b.classList.toggle('on',b.dataset.s===k));document.querySelectorAll('#p-financeiro .fsub').forEach(d=>d.style.display=d.dataset.s===k?'':'none');if((k==='efetividade'||k==='perdas')&&state.efG)graficoEfet(...state.efG)}
 addEventListener('resize',()=>{if(state.efG&&(state.finSub==='efetividade'||state.finSub==='perdas'))graficoEfet(...state.efG)});
 function renderCLT(mes){
   const anos=new Set([new Date().getFullYear(),+mes.slice(0,4)]);Object.keys(db.reg).forEach(k=>anos.add(+k.slice(0,4)));Object.keys(db.hist||{}).forEach(k=>anos.add(+k.slice(0,4)));
-  const la=[...anos].sort(),am=mes.slice(0,4);
+  const la=[...anos].filter(y=>y>=+mesInicial().slice(0,4)||y===+mes.slice(0,4)).sort(),am=mes.slice(0,4);
   document.getElementById('clt-ano').innerHTML=la.map(y=>'<option'+(String(y)===am?' selected':'')+'>'+y+'</option>').join('');
-  const op=[];la.forEach(y=>{for(let k=1;k<=12;k++){const m=y+'-'+String(k).padStart(2,'0');op.push('<option value="'+m+'"'+(m===mes?' selected':'')+'>'+nomeMes(m)+'</option>')}});
+  const op=[],mi=mesInicial(),mh=iso(new Date()).slice(0,7);la.forEach(y=>{for(let k=1;k<=12;k++){const m=y+'-'+String(k).padStart(2,'0');if((m<mi||m>mh)&&m!==mes)continue;op.push('<option value="'+m+'"'+(m===mes?' selected':'')+'>'+nomeMes(m)+'</option>')}});
   document.getElementById('clt-mes').innerHTML=op.join('');
   const ano=mes.slice(0,4),hoje=iso(new Date()).slice(0,7);let Ra=0,nm=0;
   for(let k=1;k<=12;k++){const m=ano+'-'+String(k).padStart(2,'0');if(m>hoje)break;const v=liq(brutoMes(m));Ra+=v;if(v)nm++}
@@ -1053,15 +1057,27 @@ function renderCLT(mes){
 function renderCap(mes,taxa){
   const ano=mes.slice(0,4),na=db.pac.filter(p=>p.sit!=='inativo'&&p.valor>0);
   const vmin=na.length?Math.min(...na.map(p=>p.valor)):db.cfg.valor;
-  let h='<thead><tr><th>Mês</th><th class="num">Dias Úteis</th><th class="num">Vagas</th><th class="num">Capacidade Bruta</th><th class="num">Capacidade Líquida</th><th class="num">Dias Fechados</th><th class="num">Perda Bruta Dias Fechados</th><th class="num">Perda Líquida Dias Fechados</th><th class="num">Líquido nos Dias Abertos</th><th class="num">Líquido × Efetividade da Agenda</th></tr></thead><tbody>';
+  let h='<thead><tr><th>Mês</th><th class="num">Dias de Atendimento</th><th class="num">Vagas</th><th class="num">Capacidade Bruta</th><th class="num">Capacidade Líquida</th><th class="num">Dias Perdidos</th><th class="num">Perda Bruta Dias Perdidos</th><th class="num">Perda Líquida Dias Perdidos</th><th class="num">Líquido nos Dias Abertos</th><th class="num">Líquido × Efetividade da Agenda</th></tr></thead><tbody>';
   const T={d:0,v:0,df:0,vf:0};
   const mi=mesInicial();for(let k=1;k<=12;k++){const m=ano+'-'+String(k).padStart(2,'0');if(m<mi)continue;let dd=0,vg=0,df=0,vf=0;
-    for(let d=parse(m+'-01');d.getMonth()===k-1;d.setDate(d.getDate()+1)){const wd=d.getDay();if(wd===0||wd===6)continue;dd++;vg+=capDia(wd);if(folgaDe(iso(d))){df++;vf+=capDia(wd)}}
+    for(let d=parse(m+'-01');d.getMonth()===k-1;d.setDate(d.getDate()+1)){const wd=d.getDay();if(wd===0||wd===6||!capDia(wd))continue;dd++;vg+=capDia(wd);if(folgaDe(iso(d))){df++;vf+=capDia(wd)}}
     T.d+=dd;T.v+=vg;T.df+=df;T.vf+=vf;h+=linhaCap(MESES[k-1],dd,vg,df,vf,vmin,taxa,m===mes)}
   h+='</tbody><tfoot>'+linhaCap('Ano '+ano,T.d,T.v,T.df,T.vf,vmin,taxa,false).replace('<tr>','<tr>')+'</tfoot>';
   document.getElementById('cap-tab').innerHTML=h;document.getElementById('cap-tit').textContent='Ano '+ano;
   const vg=[1,2,3,4,5].reduce((a,d)=>a+capDia(d),0);
-  document.getElementById('cap-sub').innerHTML='Quanto a agenda renderia com todos os horários não bloqueados ocupados ('+vg+' vagas por semana), em todos os dias úteis, sempre pelo menor valor de sessão cadastrado hoje: <b style="color:var(--text)">'+brl(vmin)+'</b>. Para PJ, feriados, recessos e férias são perda: aparecem nas colunas de Dias Fechados e saem do Líquido nos Dias Abertos. A última coluna aplica a esse líquido a Efetividade da Agenda apurada no ano'+(taxa==null?', que ainda não existe.':' ('+pct(taxa)+', dias abertos).')+' Bloqueios e dias fechados são os de hoje; mudanças alteram a conta.'}
+  document.getElementById('cap-sub').innerHTML='Quanto a agenda renderia com todos os horários liberados ocupados ('+vg+' vagas por semana), pelo menor valor de sessão cadastrado hoje: <b style="color:var(--text)">'+brl(vmin)+'</b>. Bloqueios e dias perdidos são os de hoje; mudanças alteram a conta.';
+  document.getElementById('cap-leg').innerHTML=[
+   ['Mês','cada mês com dados lançados no ano.'],
+   ['Dias de Atendimento','dias de segunda a sexta com pelo menos um horário liberado na Agenda (dia todo bloqueado não conta).'],
+   ['Vagas','soma dos horários liberados nesses dias, sem almoço e sem horários bloqueados.'],
+   ['Capacidade Bruta','Vagas × menor valor de sessão, como se a agenda estivesse toda ocupada.'],
+   ['Capacidade Líquida','Capacidade Bruta menos o imposto de '+String(db.cfg.imposto).replace('.',',')+'%.'],
+   ['Dias Perdidos','feriados, recessos e férias que caem em dias de atendimento; para PJ, são perda.'],
+   ['Perda Bruta Dias Perdidos','quanto as vagas desses dias renderiam, antes do imposto.'],
+   ['Perda Líquida Dias Perdidos','a mesma perda, já sem o imposto.'],
+   ['Líquido nos Dias Abertos','Capacidade Líquida menos a Perda Líquida: o máximo possível com a agenda cheia.'],
+   ['Líquido × Efetividade da Agenda','Líquido nos Dias Abertos multiplicado pela Efetividade da Agenda (só dias abertos) apurada no ano'+(taxa==null?', que ainda não existe':' ('+pct(taxa)+')')+': estimativa realista com a agenda cheia.'],
+   ['Ano','a linha final soma todos os meses.']].map(x=>'<b style="color:var(--text)">'+x[0]+':</b> '+x[1]).join('<br>')}
 function linhaCap(lab,dd,vg,df,vf,vmin,taxa,sel){const B=vg*vmin,F=vf*vmin,A=B-F;
   return '<tr'+(sel?' style="background:#3a2a44"':'')+'><td>'+lab+'</td><td class="num">'+dd+'</td><td class="num">'+vg+'</td><td class="num sub">'+brl(B)+'</td><td class="num">'+brl(liq(B))+'</td><td class="num">'+(df||'')+'</td><td class="num sub">'+(F?'−'+brl(F):'—')+'</td><td class="num">'+(F?'−'+brl(liq(F)):'—')+'</td><td class="num">'+brl(liq(A))+'</td><td class="num"><b>'+(taxa==null?'—':brl(liq(A)*taxa))+'</b></td></tr>'}
 function barraEf(v){if(v==null)return '—';return '<div class="row" style="gap:8px;flex-wrap:nowrap"><div class="bar-h" style="flex:1;margin:0"><div style="width:'+Math.round(v*100)+'%"></div></div><b style="min-width:42px;text-align:right">'+pct(v)+'</b></div>'}
@@ -1091,8 +1107,8 @@ function renderChart(mesSel){
 }
 
 /* ---------- ajustes e backup ---------- */
-function abrirConfig(){document.getElementById('c-imp').value=db.cfg.imposto;document.getElementById('c-val').value=db.cfg.valor;document.getElementById('c-meta').value=db.cfg.meta;document.getElementById('m-cfg').classList.add('open')}
-function salvarConfig(){Object.assign(db.cfg,{imposto:+document.getElementById('c-imp').value,valor:+document.getElementById('c-val').value,meta:+document.getElementById('c-meta').value});salvar();fechar('m-cfg');render();toast('Ajustes salvos')}
+function abrirConfig(){document.getElementById('c-imp').value=db.cfg.imposto;document.getElementById('m-cfg').classList.add('open')}
+function salvarConfig(){const im=+document.getElementById('c-imp').value;if(!(im>=0&&im<100))return toast('Informe um imposto entre 0 e 99');db.cfg.imposto=im;salvar();fechar('m-cfg');render();toast('Ajustes salvos')}
 function resetDemo(){if(!confirm('Apagar tudo e recarregar os dados de exemplo?'))return;db=demo();salvar();fechar('m-cfg');render()}
 async function atualizarApp(){ // busca a versão nova do app; os dados (localStorage) não são tocados
   try{await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})}catch(e){alert('Sem internet agora. Conecte-se e tente de novo; os dados continuam salvos.');return}
@@ -1115,6 +1131,6 @@ document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>
 
 let db_demoLimpar=0;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}carregar();migrarCal();semearFeriados();corrigirInicio();vincularGrupos();if(db_demoLimpar){Object.keys(db.reg).forEach(k=>{if(folgaDe(k.slice(0,10)))delete db.reg[k]});salvar()}irHoje();render();
 </script>
-<script>if('serviceWorker' in navigator){let rec=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rec)return;rec=true;location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()))}document.querySelectorAll('.brand p, header p').forEach((e,i)=>{if(!i)e.textContent+=' · versão v22'});</script>
+<script>if('serviceWorker' in navigator){let rec=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rec)return;rec=true;location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()))}document.querySelectorAll('.brand p, header p').forEach((e,i)=>{if(!i)e.textContent+=' · versão v23'});</script>
 </body>
 </html>
