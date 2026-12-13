@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consultório da Marcinha</title>
+<style>
+:root{
+  --bg:#1a1220; --surface:#2a1e33; --card:#2f2239; --card2:#382a44; --line:#4a3a57;
+  --text:#f6ebf3; --muted:#bba9c4; --faint:#8d7b98;
+  --rose:#e889ad; --rose-d:#d0628c; --lilac:#b9a0e8; --gold:#f0c27b; --mint:#8fd3b6; --gray:#9a8ea3;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#3a2040 0%,transparent 60%),radial-gradient(900px 500px at 110% 0%,#2a2350 0%,transparent 55%),var(--bg);
+  color:var(--text);font-family:"Quicksand","Nunito","Segoe UI",system-ui,sans-serif;min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 28px 8px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo2{width:78px;height:78px;margin:-12px 0 -12px -10px;filter:drop-shadow(0 6px 14px #d0628c44)}
+.logo2 svg{animation:gira 0s}
+.logo{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--rose),var(--lilac));display:grid;place-items:center;font-size:22px;box-shadow:0 6px 20px #d0628c55}
+.brand h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.2px}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.hdr-actions{display:flex;gap:8px;flex-wrap:wrap}
+.hdr-actions .btn{background:rgba(42,30,51,.85)}
+nav{display:flex;gap:8px;padding:10px 28px 0;flex-wrap:wrap}
+nav button{background:transparent;border:1px solid var(--line);color:var(--muted);padding:10px 18px;border-radius:999px;font:inherit;font-weight:600;cursor:pointer;transition:.15s}
+nav button:hover{color:var(--text);border-color:var(--rose)}
+nav button .pbadge{display:none;margin-left:4px;background:#e0566f;color:#fff;border-radius:999px;padding:1px 7px;font-size:12px}
+.alerta{display:none;margin-top:14px;padding:12px 16px;border-radius:14px;background:#4a2430;border:1px solid #7a3446;color:#ffb3c4;font-weight:600;cursor:pointer}
+.pend-it{display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-bottom:1px solid var(--line)}.pend-it:last-child{border-bottom:0}.pend-it .ic{font-size:18px;line-height:1.3}.pend-it .tx{flex:1}
+nav button .xl{width:16px;height:16px;vertical-align:-2px;margin-right:2px}
+nav button.active{background:linear-gradient(135deg,var(--rose-d),#9b6bd6);color:#fff;border-color:transparent;box-shadow:0 6px 18px #d0628c44}
+main{padding:18px 28px 40px;max-width:1280px}
+.panel{display:none}.panel.active{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.btn{background:var(--card2);border:1px solid var(--line);color:var(--text);padding:8px 14px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer;font-size:14px}
+.btn:hover{border-color:var(--rose)}
+.btn.primary{background:var(--rose-d);border-color:var(--rose-d);color:#fff}
+.btn.primary:hover{background:#dc6f99}
+.btn.ghost{background:transparent}
+.btn.danger{color:#ffb3c4;border-color:#7a3a52}
+input,select{background:var(--surface);border:1px solid var(--line);color:var(--text);padding:8px 10px;border-radius:10px;font:inherit;font-size:14px}
+input:focus,select:focus{outline:2px solid var(--lilac);outline-offset:1px}
+h2{margin:0;font-size:20px}
+h3{margin:0 0 10px;font-size:15px;color:var(--muted);font-weight:600}
+.sub{color:var(--muted);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi .l{color:var(--muted);font-size:12.5px;font-weight:600}
+.kpi .v{font-size:24px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .s{color:var(--faint);font-size:12px;margin-top:2px}
+.kpi.hi{background:linear-gradient(135deg,#4a2443,#35264f);border-color:#6b3c66}
+table{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+th{text-align:left;color:var(--muted);font-size:12.5px;font-weight:600;padding:10px 10px;border-bottom:1px solid var(--line)}
+td{padding:11px 10px;border-bottom:1px solid #3a2d45;font-size:14.5px}
+tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right}
+tfoot td{font-weight:700;border-top:1px solid var(--line);color:var(--text)}
+.time{font-weight:700;color:var(--lilac)}
+.lunch td{color:var(--faint);font-style:italic;background:#2a1f33}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:transparent;color:var(--muted);padding:6px 11px;border-radius:999px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.chip:hover{color:var(--text)}
+.chip.on.P{background:#d0628c;border-color:#d0628c;color:#fff}
+.chip.on.V{background:#8a6bd1;border-color:#8a6bd1;color:#fff}
+.chip.on.FJ{background:#8a6a3a;border-color:#8a6a3a;color:#fff}
+.chip.on.NR{background:#5d5266;border-color:#5d5266;color:#eee}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600}
+.tag.susp{background:#4b3a26;color:var(--gold)}
+.tag.av{background:#2c3d4a;color:#9fd0f0}
+/* grade semanal */
+.grid{display:grid;grid-template-columns:repeat(5,minmax(110px,1fr));gap:6px;margin-top:14px}
+.gh{color:var(--muted);font-weight:700;font-size:13px;padding:6px 4px;text-align:center}
+.gh small{display:block;font-weight:500;color:var(--faint);margin-top:2px}
+.gt{color:var(--lilac);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.cell{position:relative;min-height:54px;border-radius:12px;padding:8px 10px;font-size:13.5px;cursor:pointer;border:1px solid transparent;display:flex;flex-direction:column;justify-content:center;transition:.12s}
+.cell.busy{background:linear-gradient(135deg,#4b2745,#3a2a52);border-color:#61385f}
+.cell.busy:hover{border-color:var(--rose)}
+.cell.busy b{font-weight:700}
+.cell.busy span{color:var(--muted);font-size:12px}
+.cell.susp{background:#3a2f24;border-color:#5a4630}
+.cell.free{border:1px dashed #5a4868;color:var(--faint);align-items:center}
+.cell.free:hover{border-color:var(--mint);color:var(--mint)}
+.cell i{font-style:normal;font-size:11.5px;font-weight:700;color:var(--lilac)}
+.cell.bloq{background:repeating-linear-gradient(45deg,#2a2030 0 8px,#241b2a 8px 16px);color:var(--faint);border:1px solid #3a2d45}
+.cell.bloq:hover{border-color:var(--gold)}
+.almbtn{display:block;margin:6px auto 0;font-size:12px;padding:5px 10px;font-weight:600}
+.cell.lunch{min-height:30px;font-size:12.5px;background:#251b2d;color:var(--faint);font-style:italic;cursor:default;align-items:center}
+.daysum{display:grid;grid-template-columns:repeat(5,minmax(110px,1fr));gap:6px;margin-top:8px}
+.daysum div{text-align:center;font-size:12.5px;color:var(--muted)}
+.daysum b{color:var(--mint)}
+/* modal */
+.modal-bg{position:fixed;inset:0;background:#0d0812cc;display:none;align-items:center;justify-content:center;z-index:10;padding:20px}
+.modal-bg.open{display:flex}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;width:min(440px,100%);box-shadow:0 20px 60px #0008}
+.modal h2{margin-bottom:14px}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.field label{font-size:12.5px;color:var(--muted);font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* chart */
+.chartwrap{position:relative}
+.tip{position:absolute;pointer-events:none;background:#120c17;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;display:none;white-space:nowrap;z-index:2}
+.legend{display:flex;gap:16px;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.cols{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+@media (max-width:900px){.cols{grid-template-columns:1fr}.gridscroll{overflow-x:auto}}
+.empty{color:var(--faint);text-align:center;padding:30px}
+.note{font-size:12px;color:var(--faint);margin-top:10px}
+.bar-h{height:8px;background:#3a2d45;border-radius:4px;overflow:hidden;margin-top:6px}
+.bar-h>div{height:100%;border-radius:4px;background:var(--rose-d)}
+.fechado{display:none;margin-top:14px;padding:12px 16px;border-radius:14px;background:#3a2f24;border:1px solid #5a4630;color:var(--gold);font-weight:600}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(96px,1fr));gap:6px}
+.cal .wh{color:var(--muted);font-weight:700;font-size:12.5px;text-align:center;padding:4px}
+.cal .d{min-height:92px;border-radius:12px;background:var(--card2);border:1px solid var(--line);padding:8px;cursor:pointer;display:flex;flex-direction:column;gap:4px;position:relative}
+.cal .d:hover{border-color:var(--rose)}
+.cal .d.out{opacity:.35}.cal .d.fds{background:#261d2d}
+.cal .d.hoje{border:2px solid var(--rose-d)}
+.cal .d.fer{background:#3a2f24;border-color:#6a5130}.cal .d.vac{background:#23304a;border-color:#3d5680}
+.cal .n{font-weight:700}.cal .t{font-size:11.5px;font-weight:700;color:var(--gold)}.cal .d.vac .t{color:#9fc2f0}
+.cal .q{font-size:12px;color:var(--muted)}
+.cal .fb{position:absolute;top:5px;right:5px;background:transparent;border:0;cursor:pointer;font-size:15px;opacity:.75;padding:2px}
+.cal .d.fdsab{background:#2f4a3a33;border-color:#3f6b52}
+.chip.on{background:var(--rose-d);color:#fff;border-color:transparent}
+.cal .fb:hover{opacity:1}
+.fech td,.fech th{border-bottom:1px solid #3a2d45}.fech td{border-right:1px solid #33283d}
+.fech .c{text-align:center}.fech .pac{font-weight:600;vertical-align:middle}
+.fech td[rowspan]{vertical-align:middle}
+.fech .adm{background:#4a3236;width:46px;border-right:1px solid #5a3d40}
+.fech th.adm{color:#e8b4a0}
+.fech tr.pendr td{background:#4a243055}.fech .pendd{color:#ffb3c4;font-size:12px;font-weight:700;margin-top:2px}
+.fech tr.fim td{border-bottom:1px solid #5a4868}
+.fech tr.secao td{background:#7a2a3a;color:#fff;font-weight:700;font-size:15px;text-align:center}
+.fech tr.secao td.adm{background:#4a3236}
+.lua{position:fixed;top:-70px;right:-50px;width:260px;height:260px;border-radius:50%;z-index:-1;pointer-events:none;opacity:.55;
+  background:
+   radial-gradient(circle at 34% 30%,rgba(190,178,198,.35) 0 7%,transparent 8%),
+   radial-gradient(circle at 62% 58%,rgba(185,172,195,.32) 0 10%,transparent 11%),
+   radial-gradient(circle at 45% 72%,rgba(188,176,198,.28) 0 5%,transparent 6%),
+   radial-gradient(circle at 70% 28%,rgba(190,180,200,.25) 0 4%,transparent 5%),
+   radial-gradient(circle at 25% 55%,rgba(192,182,202,.22) 0 6%,transparent 7%),
+   radial-gradient(circle at 40% 38%,#fffaf3 0%,#f4ecf2 45%,#dcd0de 75%,#bfb0c6 100%);
+  box-shadow:0 0 60px 18px rgba(255,236,250,.18),0 0 140px 60px rgba(232,137,173,.10)}
+@media (max-width:900px){.lua{width:150px;height:150px;right:-20px;top:-40px;opacity:.4}.suspd{position:static;transform:none;display:block;max-width:none;text-align:left;margin-top:2px}}
+/* tablet / toque */
+html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media (pointer:coarse){.chip{padding:10px 14px;font-size:14px}.btn{min-height:44px}nav button{padding:12px 18px}.seg button{padding:11px 16px}
+  select,input{min-height:44px;font-size:16px}.cal .d{min-height:100px}}
+body{position:relative;z-index:0}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.seg button{background:transparent;border:0;color:var(--muted);font:inherit;font-weight:600;font-size:13px;padding:7px 14px;border-radius:999px;cursor:pointer}
+.seg button.on{background:var(--rose-d);color:#fff}
+.suspd{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-style:normal;font-size:11px;font-weight:700;color:var(--gold);text-align:right;max-width:46%;line-height:1.2}
+@media (max-width:1100px){.suspd{position:static;transform:none;display:block;max-width:none;text-align:left;margin-top:2px}}
+.efet th,.efet td{padding:9px 7px;font-size:13px}
+.efet th{font-size:11.5px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#120c17;border:1px solid var(--rose-d);padding:10px 18px;border-radius:12px;display:none;z-index:20}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1c1522">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<div class="lua" aria-hidden="true"></div>
+
+<header>
+  <div class="brand">
+    <div class="logo2"><svg viewBox="0 0 80 80" width="78" height="78" aria-label="Gatinho preto - This is the way">
+ <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e889ad"/><stop offset="1" stop-color="#b9a0e8"/></linearGradient>
+ <path id="circ" d="M8,40 a32,32 0 0,1 64,0"/></defs>
+ <circle cx="40" cy="40" r="26" fill="url(#lg)"/>
+ <text font-size="8.2" font-weight="700" fill="#f6ebf3" letter-spacing="1.6"><textPath href="#circ" startOffset="50%" text-anchor="middle">THIS IS THE WAY</textPath></text>
+ <g transform="translate(16,15) scale(1)">
+ <path d="M9 14 L12 3 L21 11 Q24 10 27 11 L36 3 L39 14 Q43 20 42 27 Q40 40 24 42 Q8 40 6 27 Q5 20 9 14Z" fill="#141014"/>
+ <path d="M12.5 7.5 L18 11.5 L14 13.5Z M35.5 7.5 L30 11.5 L34 13.5Z" fill="#e889ad"/>
+ <ellipse cx="17" cy="24.5" rx="3.6" ry="3.4" fill="#f2c23b"/><ellipse cx="31" cy="24.5" rx="3.6" ry="3.4" fill="#f2c23b"/>
+ <ellipse cx="17" cy="25" rx=".9" ry="2.8" fill="#141014"/><ellipse cx="31" cy="25" rx=".9" ry="2.8" fill="#141014"/>
+ <path d="M12.6 20.4 L21.6 23.6 L21.6 21 Z M35.4 20.4 L26.4 23.6 L26.4 21 Z" fill="#141014"/>
+ <path d="M12.8 21.2 L21 24.2 M35.2 21.2 L27 24.2" stroke="#e889ad" stroke-width=".7" stroke-linecap="round"/>
+ <path d="M22.3 30 h3.4 l-1.7 2Z" fill="#e889ad"/><path d="M20.9 33.7 L21.7 38.4 L22.3 34Z M27.1 33.7 L26.3 38.4 L25.7 34Z" fill="#f7efd9"/><path d="M19.4 32.6 q.3 .5 .8 .5 q1.9 1.4 3.8 -.6 q1.9 2 3.8 .6 q.5 0 .8 -.5" stroke="#e889ad" stroke-width=".75" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M8 29 l7 -0.8 M8 32.5 l7 -0.3 M40 29 l-7 -0.8 M40 32.5 l-7 -0.3" stroke="#6b5a6b" stroke-width=".8" stroke-linecap="round"/></g>
+</svg></div>
+    <div><h1>Consultório da Marcinha</h1><p>Terapia Ocupacional · Espaço Apoio</p></div>
+  </div>
+  <div class="hdr-actions">
+    <button class="btn ghost" onclick="abrirConfig()">⚙️ Ajustes</button>
+    <button class="btn ghost" onclick="backup()">💾 Salvar Backup</button>
+    <label class="btn ghost" style="cursor:pointer">📂 Abrir Backup<input type="file" accept=".json" hidden onchange="restaurar(this)"></label>
+  </div>
+</header>
+<nav>
+  <button data-tab="dia" class="active">☀️ Diário</button>
+  <button data-tab="controle">📓 Agenda</button>
+  <button data-tab="fechamento"><svg class="xl" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="3" fill="#1f8a4c"/><path d="M4.5 4l7 8M11.5 4l-7 8" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg> Fechamento</button>
+  <button data-tab="calendario">🗓️ Calendário</button>
+  <button data-tab="financeiro">💲 Financeiro</button>
+  <button data-tab="pendencias">⚠️ Pendências <span class="pbadge" id="pend-badge"></span></button>
+</nav>
+<main>
+
+<!-- ABA 1 -->
+<section class="panel active" id="p-dia">
+  <div class="card">
+    <div class="row">
+      <button class="btn" onclick="moverDia(-1)">◀</button>
+      <div><h2 id="dia-titulo"></h2><div class="sub" id="dia-sub"></div></div>
+      <button class="btn" onclick="moverDia(1)">▶</button>
+      <input type="date" id="dia-data" onchange="state.dia=this.value;renderDia()">
+      <button class="btn" onclick="irHoje()">Hoje</button>
+      <span class="spacer"></span>
+      <button class="btn primary" onclick="abrirAvulso()">＋ Avaliação / Extra</button>
+    </div>
+  </div>
+  <div class="alerta" id="dia-alerta" onclick="document.querySelector('nav button[data-tab=pendencias]').click()"></div>
+  <div class="fechado" id="dia-fechado"></div>
+  <div class="kpis" id="dia-kpis"></div>
+  <div class="card"><div style="overflow-x:auto"><table id="dia-tab"></table></div>
+    <div class="note">Presencial = atendimento presencial; Atividade Guiada = atendimento por vídeo; Falta Justificada = a falta foi justificada pela paciente; Não Realizado = atendimento não realizado pela terapeuta. Presencial e Atividade Guiada entram no faturamento. Falta Justificada e Não Realizado não são cobrados. Para desmarcar, clique novamente na opção.</div>
+  </div>
+</section>
+
+<!-- ABA 2 -->
+<section class="panel" id="p-controle">
+  <div class="card">
+    <div class="row">
+      <div><h2>Agenda Semanal Fixa</h2><div class="sub">Clique em uma paciente para editá-la, suspendê-la ou retirá-la; em um horário vago, para incluir uma paciente ou bloqueá-lo; e em um horário bloqueado, para liberá-lo. Para lançar ou alterar o almoço, use o botão de cada dia.</div></div>
+      <span class="spacer"></span>
+      <button class="btn primary" onclick="abrirPaciente()">＋ Novo Paciente</button>
+    </div>
+    <div class="gridscroll"><div class="grid" id="grade"></div><div class="daysum" id="grade-sum"></div></div>
+  </div>
+  <details id="ret-box" style="margin-top:12px"><summary class="sub" style="cursor:pointer" id="ret-tit"></summary><div style="overflow-x:auto;margin-top:8px"><table id="lista-pac"></table></div></details>
+</section>
+
+<!-- ABA 3 -->
+<section class="panel" id="p-fechamento">
+  <div class="card">
+    <div class="row">
+      <div><h2>Fechamento do Mês</h2><div class="sub">Mesmo formato da planilha de fechamento enviada à clínica.</div></div>
+      <span class="spacer"></span>
+      <select id="fech-mes" onchange="renderFech()"></select>
+      <button class="btn primary" onclick="exportarExcel()">⬇️ Emitir em Excel</button>
+    </div>
+  </div>
+  <div class="alerta" id="fech-alerta" onclick="document.querySelector('nav button[data-tab=pendencias]').click()"></div>
+  <div class="kpis" id="fech-kpis"></div>
+  <div class="card"><div style="overflow-x:auto"><table id="fech-tab" class="fech"></table></div><div class="note">Mesma estrutura do Excel enviado à clínica (no Excel, as colunas ADM continuam): quando a paciente vem em mais de um dia da semana, cada dia tem sua linha de datas.</div></div>
+</section>
+
+<!-- ABA CALENDÁRIO -->
+<section class="panel" id="p-calendario">
+  <div class="card"><div class="row">
+    <button class="btn" onclick="moverMesCal(-1)">◀</button>
+    <h2 id="cal-titulo" style="min-width:210px;text-align:center"></h2>
+    <button class="btn" onclick="moverMesCal(1)">▶</button>
+    <span class="spacer"></span>
+  </div><div class="sub" style="margin-top:10px">Clique em um dia para ver ou mudar a situação dele (Aberto, Feriado, Recesso ou Férias) ou para abrir o Diário. Feriados e fins de semana começam fechados; os demais dias começam abertos. Os feriados nacionais, do estado do RJ e de Niterói já vêm marcados.</div></div>
+  <div class="card" style="margin-top:14px"><div class="gridscroll"><div class="cal" id="cal"></div></div>
+    <div class="legend" style="margin-top:12px;flex-wrap:wrap"><span><i style="background:#c98a2e"></i>Feriado / Recesso</span><span><i style="background:#5b8fd6"></i>Férias</span><span><i style="background:#2f4a3a"></i>Fim de Semana Aberto</span><span><i style="background:var(--rose-d)"></i>Hoje</span></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>Feriados, Recessos, Férias e Fins de Semana Abertos no Mês</h3><table id="cal-folgas"></table></div>
+</section>
+
+<!-- ABA 4 -->
+<section class="panel" id="p-financeiro">
+  <div class="card"><div class="row">
+    <div><h2>Gestão Financeira</h2><div class="sub">Valores líquidos já descontam o imposto.</div></div>
+    <span class="spacer"></span><select id="fin-mes" onchange="renderFin()"></select>
+  </div></div>
+  <div class="seg fin-subs" id="fin-subs" style="margin-top:14px;flex-wrap:wrap"><button data-s="resumo" onclick="setFinSub('resumo')">📊 Resumo</button><button data-s="efetividade" onclick="setFinSub('efetividade')">🎯 Efetividade</button><button data-s="perdas" onclick="setFinSub('perdas')">📉 Perdas</button><button data-s="meta" onclick="setFinSub('meta')">🚀 Capacidade e Meta</button><button data-s="clt" onclick="setFinSub('clt')">💼 Salário CLT</button></div>
+  <div class="fsub" data-s="resumo">
+  <div class="kpis" id="fin-kpis"></div>
+  <div class="cols">
+    <div class="card">
+      <h3>Líquido por Mês x Meta</h3>
+      <div class="legend"><span><i style="background:var(--rose-d)"></i>Líquido do Mês</span><span><i style="background:transparent;border-top:2px dashed var(--gold);height:0;border-radius:0"></i>Meta Líquida</span></div>
+      <div class="chartwrap" id="chart"><div class="tip" id="tip"></div></div>
+      <details style="margin-top:8px"><summary class="sub" style="cursor:pointer">Ver como Tabela</summary><table id="chart-tab" style="margin-top:8px"></table></details>
+    </div>
+    <div class="card" id="fin-lado"></div>
+  </div>
+  </div>
+  <div class="fsub" data-s="efetividade">
+  <div class="card" style="margin-top:14px">
+    <div class="row" style="margin-bottom:6px"><h3 style="margin:0">Efetividade da Agenda · <span id="efet-ano"></span></h3><span class="spacer"></span><div class="seg" id="efet-modos"><button data-m="dia" onclick="setEfModo('dia')">Dia</button><button data-m="semana" onclick="setEfModo('semana')">Semana</button><button data-m="mes" onclick="setEfModo('mes')">Mês</button><button data-m="ano" onclick="setEfModo('ano')">Ano</button></div></div>
+    <div class="sub" style="margin-bottom:8px">Programado é tudo o que estava no Diário até hoje. Realizado é Presencial ou Atividade Guiada; Falta Justificada e Não Realizado contam como programado não realizado, em colunas separadas. Sem marcação conta como não realizado até ser marcado. Potencial é o que a agenda programada renderia se tudo fosse realizado; Recebido é o que de fato entrou. Bruto é o valor das sessões; Líquido é o que fica como PJ, já sem o imposto. Sessões em feriado, recesso, férias ou fim de semana fechado ficam em Clínica Fechada / Férias: a Efetividade (Dias Abertos) as desconsidera e a Efetividade Total as inclui.</div>
+    <div style="overflow-x:auto"><table id="efet-tab" class="efet"></table></div>
+  </div>
+  </div>
+  <div class="fsub" data-s="perdas">
+  <div class="card" style="margin-top:14px">
+    <div class="row" style="margin-bottom:6px"><h3 style="margin:0">Perdas por Motivo · <span id="perdas-tit"></span></h3><span class="spacer"></span><div class="seg" id="perdas-modos"><button data-m="dia" onclick="setEfModo('dia')">Dia</button><button data-m="semana" onclick="setEfModo('semana')">Semana</button><button data-m="mes" onclick="setEfModo('mes')">Mês</button><button data-m="ano" onclick="setEfModo('ano')">Ano</button></div></div>
+    <div class="sub" style="margin-bottom:8px">O que a agenda programada deixou de render, separado por motivo. O percentual é sobre o Potencial do período.</div>
+    <div style="overflow-x:auto"><table id="perdas-tab" class="efet"></table></div>
+  </div>
+  </div>
+  <div class="fsub" data-s="meta">
+  <div class="card" style="margin-top:14px" id="fin-meta-box"></div>
+  <div class="card" style="margin-top:14px">
+    <h3 style="margin:0 0 6px">Capacidade Máxima da Agenda · <span id="cap-tit"></span></h3>
+    <div class="sub" style="margin-bottom:8px" id="cap-sub"></div>
+    <div style="overflow-x:auto"><table id="cap-tab" class="efet"></table></div>
+  </div>
+  </div>
+  <div class="fsub" data-s="clt">
+  <div class="card" style="margin-top:14px">
+    <div class="row" style="margin-bottom:6px"><h3 style="margin:0">Salário Equivalente CLT · <span id="clt-tit"></span></h3><span class="spacer"></span><label class="sub">Mês</label><select id="clt-mes" onchange="state.cltMes=this.value;renderFin()"></select><label class="sub">Ano</label><select id="clt-ano" onchange="state.cltMes=this.value+'-01';renderFin()"></select></div>
+    <div class="sub" style="margin-bottom:8px">Como PJ, não há 13º, 1/3 de férias nem FGTS. Por isso, cada real líquido recebido já precisa conter essas reservas. A tabela separa o valor recebido em um salário equivalente e no que se deve guardar para cada item.</div>
+    <div style="overflow-x:auto"><table id="clt-tab" class="efet"></table></div>
+    <div class="note" style="margin-top:8px">Conta: Salário = Líquido ÷ 1,2. Isso porque o salário (S) mais 13º (S/12), mais 1/3 de férias (S/36), mais FGTS de 8% sobre tudo isso (0,08 × S × 40/36) somam exatamente 1,2 × S. É uma comparação aproximada: um salário CLT ainda teria desconto de INSS e IR do empregado, e não estão incluídos a multa de 40% do FGTS nem outros benefícios.</div>
+  </div>
+  </div>
+</section>
+
+<!-- ABA PENDÊNCIAS -->
+<section class="panel" id="p-pendencias">
+  <div class="card"><div><h2>Pendências</h2><div class="sub">Tudo o que pode ter ficado esquecido ou marcado errado. Clique em um item para resolvê-lo; o item some daqui quando estiver certo.</div></div></div>
+  <div class="card" style="margin-top:14px" id="pend-lista"></div>
+</section>
+</main>
+
+<!-- modal paciente -->
+<div class="modal-bg" id="m-pac"><div class="modal">
+  <h2 id="m-pac-t">Paciente</h2>
+  <div class="field"><label>Nome</label><input id="f-nome"></div>
+  <div class="two">
+    <div class="field"><label>Dia da Semana</label><select id="f-dia"></select></div>
+    <div class="field"><label>Horário</label><select id="f-hora"></select></div>
+  </div>
+  <div class="two">
+    <div class="field"><label>Valor da Sessão (R$)</label><input id="f-valor" type="number" step="0.01"></div>
+    <div class="field"><label>Situação</label><select id="f-sit"><option value="ativo">Ativa</option><option value="suspenso">Suspensa</option></select></div>
+  </div>
+  <div class="field"><label>Início na Agenda</label><input id="f-desde" type="date"></div>
+  <div class="row" style="margin-top:6px">
+    <button class="btn danger" id="m-pac-del" onclick="retirarPaciente()">Retirar da Agenda</button>
+    <button class="btn" id="m-pac-blq" onclick="bloquearDoModal()">🔒 Bloquear Horário</button>
+    <span class="spacer"></span>
+    <button class="btn" onclick="fechar('m-pac')">Cancelar</button>
+    <button class="btn primary" onclick="salvarPaciente()">Salvar</button>
+  </div>
+</div></div>
+
+<!-- modal avulso -->
+<div class="modal-bg" id="m-av"><div class="modal">
+  <h2>Avaliação / Atendimento Extra</h2>
+  <div class="field"><label>Nome</label><input id="a-nome" list="nomes"></div>
+  <datalist id="nomes"></datalist>
+  <div class="two">
+    <div class="field"><label>Início (sessão de 50 min)</label><input id="a-hora" type="time" value="17:00" oninput="document.getElementById('a-fim').textContent=this.value?'Término às '+fimHora(this.value):''"><span class="sub" id="a-fim">Término às 17:50</span></div>
+    <div class="field"><label>Valor (R$)</label><input id="a-valor" type="number" step="0.01"></div>
+  </div>
+  <div class="field"><label>Tipo</label><select id="a-tipo"><option>Avaliação</option><option>Extra</option></select></div>
+  <div class="row"><span class="spacer"></span><button class="btn" onclick="fechar('m-av')">Cancelar</button><button class="btn primary" onclick="salvarAvulso()">Adicionar</button></div>
+</div></div>
+
+<!-- modal almoço -->
+<div class="modal-bg" id="m-alm"><div class="modal">
+  <h2 id="alm-t">Almoço</h2>
+  <div class="sub" style="margin-bottom:12px">Escolha o horário do almoço (80 min). Os atendimentos seguintes começam logo depois dele.</div>
+  <div class="chips" id="alm-ops"></div>
+  <div class="row" style="margin-top:16px"><span class="spacer"></span><button class="btn" onclick="fechar('m-alm')">Fechar</button></div>
+</div></div>
+
+<!-- modal pendências antes de emitir -->
+<div class="modal-bg" id="m-pe"><div class="modal">
+  <h2>⚠️ Há Pendências neste Mês</h2>
+  <div class="sub" id="pe-txt" style="margin-bottom:8px"></div>
+  <div id="pe-lista" style="max-height:320px;overflow:auto"></div>
+  <div class="row" style="margin-top:14px"><span class="spacer"></span><button class="btn" onclick="fechar('m-pe')">Voltar</button><button class="btn danger" onclick="exportarExcel(true)">Emitir Assim Mesmo</button></div>
+</div></div>
+
+<!-- modal dia do calendário -->
+<div class="modal-bg" id="m-cal"><div class="modal">
+  <h2 id="dc-tit"></h2>
+  <div class="sub" style="margin-bottom:12px">Situação do dia. Em dia fechado, as sessões contam como Clínica Fechada / Férias na efetividade, que para PJ é perda.</div>
+  <div class="row" id="dc-ops" style="gap:8px;flex-wrap:wrap;margin-bottom:12px"></div>
+  <div class="field"><label>Descrição (opcional)</label><input id="dc-desc" placeholder="Ex.: Natal"></div>
+  <div class="sub" id="dc-info" style="margin:6px 0 12px"></div>
+  <div class="row"><button class="btn ghost" onclick="fechar('m-cal');irDia(state.calDia)">Abrir no Diário →</button><span class="spacer"></span><button class="btn" onclick="fechar('m-cal')">Cancelar</button><button class="btn primary" onclick="salvarDiaCal()">Salvar</button></div>
+</div></div>
+
+<!-- modal config -->
+<div class="modal-bg" id="m-cfg"><div class="modal">
+  <h2>Ajustes</h2>
+  <div class="two">
+    <div class="field"><label>Imposto (%)</label><input id="c-imp" type="number" step="0.1"></div>
+    <div class="field"><label>Valor Padrão da Sessão</label><input id="c-val" type="number" step="0.01"></div>
+  </div>
+  <div class="field"><label>Meta Líquida Mensal (R$)</label><input id="c-meta" type="number" step="10"></div>
+  <div class="row"><button class="btn danger" onclick="resetDemo()">Recarregar Dados de Exemplo</button><span class="spacer"></span><button class="btn" onclick="fechar('m-cfg')">Cancelar</button><button class="btn primary" onclick="salvarConfig()">Salvar</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>const XL_TPL={"styles": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\" mc:Ignorable=\"x14ac x16r2 xr\" xmlns:x14ac=\"http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac\" xmlns:x16r2=\"http://schemas.microsoft.com/office/spreadsheetml/2015/02/main\" xmlns:xr=\"http://schemas.microsoft.com/office/spreadsheetml/2014/revision\"><numFmts count=\"2\"><numFmt numFmtId=\"44\" formatCode=\"_-&quot;R$&quot;\\ * #,##0.00_-;\\-&quot;R$&quot;\\ * #,##0.00_-;_-&quot;R$&quot;\\ * &quot;-&quot;??_-;_-@_-\"/><numFmt numFmtId=\"164\" formatCode=\"_-&quot;R$&quot;\\ * #,##0.00_-;\\-&quot;R$&quot;\\ * #,##0.00_-;_-&quot;R$&quot;\\ * &quot;-&quot;??_-;_-@\"/><\/numFmts><fonts count=\"11\" x14ac:knownFonts=\"1\"><font><sz val=\"11\"/><color rgb=\"FF000000\"/><name val=\"Aptos Narrow\"/><scheme val=\"minor\"/><\/font><font><b/><sz val=\"11\"/><name val=\"Aptos Narrow\"/><family val=\"2\"/><\/font><font><b/><sz val=\"8\"/><color rgb=\"FFFF0000\"/><name val=\"Aptos Narrow\"/><family val=\"2\"/><\/font><font><sz val=\"11\"/><name val=\"Aptos Narrow\"/><family val=\"2\"/><\/font><font><sz val=\"11\"/><name val=\"Aptos Narrow\"/><family val=\"2\"/><\/font><font><b/><sz val=\"10\"/><name val=\"Aptos Narrow\"/><family val=\"2\"/><\/font><font><sz val=\"11\"/><color rgb=\"FF000000\"/><name val=\"Aptos Narrow\"/><family val=\"2\"/><\/font><font><sz val=\"11\"/><color rgb=\"FF000000\"/><name val=\"Aptos Narrow\"/><family val=\"2\"/><scheme val=\"minor\"/><\/font><font><b/><sz val=\"16\"/><name val=\"Aptos Narrow\"/><family val=\"2\"/><\/font><font><sz val=\"11\"/><color rgb=\"FF000000\"/><name val=\"Aptos Narrow\"/><family val=\"2\"/><scheme val=\"minor\"/><\/font><font><sz val=\"11\"/><color theme=\"1\"/><name val=\"Calibri\"/><family val=\"2\"/><\/font><\/fonts><fills count=\"8\"><fill><patternFill patternType=\"none\"/><\/fill><fill><patternFill patternType=\"gray125\"/><\/fill><fill><patternFill patternType=\"solid\"><fgColor rgb=\"FFF6C6AC\"/><bgColor rgb=\"FFF6C6AC\"/><\/patternFill><\/fill><fill><patternFill patternType=\"solid\"><fgColor rgb=\"FFFF9900\"/><bgColor rgb=\"FFFF9900\"/><\/patternFill><\/fill><fill><patternFill patternType=\"solid\"><fgColor rgb=\"FFD8D8D8\"/><bgColor rgb=\"FFD8D8D8\"/><\/patternFill><\/fill><fill><patternFill patternType=\"solid\"><fgColor rgb=\"FFFF0000\"/><bgColor rgb=\"FFFF0000\"/><\/patternFill><\/fill><fill><patternFill patternType=\"lightUp\"><fgColor rgb=\"FFF6C6AC\"/><bgColor rgb=\"FFF6C6AC\"/><\/patternFill><\/fill><fill><patternFill patternType=\"lightUp\"/><\/fill><\/fills><borders count=\"16\"><border><left/><right/><top/><bottom/><diagonal/><\/border><border><left style=\"thin\"><color rgb=\"FF000000\"/><\/left><right style=\"thin\"><color rgb=\"FF000000\"/><\/right><top style=\"thin\"><color rgb=\"FF000000\"/><\/top><bottom style=\"thin\"><color rgb=\"FF000000\"/><\/bottom><diagonal/><\/border><border><left style=\"thin\"><color rgb=\"FF000000\"/><\/left><right/><top/><bottom/><diagonal/><\/border><border><left style=\"thin\"><color rgb=\"FF000000\"/><\/left><right/><top style=\"thin\"><color rgb=\"FF000000\"/><\/top><bottom/><diagonal/><\/border><border><left/><right style=\"thin\"><color rgb=\"FF000000\"/><\/right><top style=\"thin\"><color rgb=\"FF000000\"/><\/top><bottom/><diagonal/><\/border><border><left style=\"thin\"><color rgb=\"FF000000\"/><\/left><right style=\"thin\"><color rgb=\"FF000000\"/><\/right><top style=\"thin\"><color rgb=\"FF000000\"/><\/top><bottom/><diagonal/><\/border><border><left style=\"thin\"><color indexed=\"64\"/><\/left><right style=\"thin\"><color indexed=\"64\"/><\/right><top style=\"thin\"><color indexed=\"64\"/><\/top><bottom style=\"thin\"><color indexed=\"64\"/><\/bottom><diagonal/><\/border><border><left style=\"thin\"><color indexed=\"64\"/><\/left><right style=\"thin\"><color indexed=\"64\"/><\/right><top style=\"thin\"><color indexed=\"64\"/><\/top><bottom/><diagonal/><\/border><border><left style=\"thin\"><color indexed=\"64\"/><\/left><right style=\"thin\"><color indexed=\"64\"/><\/right><top/><bottom style=\"thin\"><color indexed=\"64\"/><\/bottom><diagonal/><\/border><border><left style=\"thin\"><color indexed=\"64\"/><\/left><right style=\"thin\"><color indexed=\"64\"/><\/right><top/><bottom/><diagonal/><\/border><border><left style=\"medium\"><color indexed=\"64\"/><\/left><right style=\"medium\"><color indexed=\"64\"/><\/right><top style=\"medium\"><color indexed=\"64\"/><\/top><bottom/><diagonal/><\/border><border><left style=\"medium\"><color indexed=\"64\"/><\/left><right style=\"medium\"><color indexed=\"64\"/><\/right><top/><bottom style=\"medium\"><color rgb=\"FF000000\"/><\/bottom><diagonal/><\/border><border><left style=\"medium\"><color indexed=\"64\"/><\/left><right style=\"medium\"><color indexed=\"64\"/><\/right><top style=\"medium\"><color rgb=\"FF000000\"/><\/top><bottom/><diagonal/><\/border><border><left style=\"medium\"><color indexed=\"64\"/><\/left><right style=\"medium\"><color indexed=\"64\"/><\/right><top style=\"medium\"><color rgb=\"FF000000\"/><\/top><bottom style=\"medium\"><color indexed=\"64\"/><\/bottom><diagonal/><\/border><border><left style=\"thin\"><color indexed=\"64\"/><\/left><right/><top style=\"thin\"><color indexed=\"64\"/><\/top><bottom style=\"thin\"><color indexed=\"64\"/><\/bottom><diagonal/><\/border><border><left/><right style=\"thin\"><color indexed=\"64\"/><\/right><top style=\"thin\"><color indexed=\"64\"/><\/top><bottom style=\"thin\"><color indexed=\"64\"/><\/bottom><diagonal/><\/border><\/borders><cellStyleXfs count=\"2\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\"/><xf numFmtId=\"44\" fontId=\"9\" fillId=\"0\" borderId=\"0\" applyFont=\"0\" applyFill=\"0\" applyBorder=\"0\" applyAlignment=\"0\" applyProtection=\"0\"/><\/cellStyleXfs><cellXfs count=\"58\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/><xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"1\"/><xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"1\" xfId=\"0\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\"/><\/xf><xf numFmtId=\"0\" fontId=\"5\" fillId=\"0\" borderId=\"1\" xfId=\"0\" applyFont=\"1\" applyBorder=\"1\"/><xf numFmtId=\"0\" fontId=\"2\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/><\/xf><xf numFmtId=\"0\" fontId=\"7\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"1\"/><xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/><\/xf><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/><\/xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"4\" borderId=\"5\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/><\/xf><xf numFmtId=\"0\" fontId=\"3\" fillId=\"0\" borderId=\"6\" xfId=\"0\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/><\/xf><xf numFmtId=\"164\" fontId=\"3\" fillId=\"2\" borderId=\"13\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\"/><\/xf><xf numFmtId=\"49\" fontId=\"3\" fillId=\"0\" borderId=\"6\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment vertical=\"center\"/><\/xf><xf numFmtId=\"49\" fontId=\"3\" fillId=\"0\" borderId=\"6\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment vertical=\"center\" wrapText=\"1\"/><\/xf><xf numFmtId=\"0\" fontId=\"6\" fillId=\"0\" borderId=\"6\" xfId=\"0\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\" vertical=\"center\" wrapText=\"1\"/><\/xf><xf numFmtId=\"0\" fontId=\"3\" fillId=\"0\" borderId=\"6\" xfId=\"0\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\" vertical=\"center\"/><\/xf><xf numFmtId=\"0\" fontId=\"3\" fillId=\"0\" borderId=\"6\" xfId=\"0\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\" vertical=\"center\" wrapText=\"1\"/><\/xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"4\" borderId=\"3\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/><\/xf><xf numFmtId=\"0\" fontId=\"5\" fillId=\"4\" borderId=\"2\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/><\/xf><xf numFmtId=\"44\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"1\" applyFont=\"1\" applyAlignment=\"1\"><alignment vertical=\"center\"/><\/xf><xf numFmtId=\"44\" fontId=\"3\" fillId=\"0\" borderId=\"6\" xfId=\"1\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/><\/xf><xf numFmtId=\"44\" fontId=\"0\" fillId=\"7\" borderId=\"0\" xfId=\"1\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment vertical=\"center\"/><\/xf><xf numFmtId=\"49\" fontId=\"3\" fillId=\"0\" borderId=\"6\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\" vertical=\"center\"/><\/xf><xf numFmtId=\"44\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"1\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment vertical=\"center\"/><\/xf><xf numFmtId=\"44\" fontId=\"3\" fillId=\"0\" borderId=\"6\" xfId=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/><\/xf><xf numFmtId=\"0\" fontId=\"3\" fillId=\"0\" borderId=\"7\" xfId=\"0\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\" vertical=\"center\"/><\/xf><xf numFmtId=\"0\" fontId=\"3\" fillId=\"0\" borderId=\"7\" xfId=\"0\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/><\/xf><xf numFmtId=\"44\" fontId=\"0\" fillId=\"0\" borderId=\"9\" xfId=\"1\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/><\/xf><xf numFmtId=\"44\" fontId=\"3\" fillId=\"0\" borderId=\"7\" xfId=\"1\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/><\/xf><xf numFmtId=\"44\" fontId=\"0\" fillId=\"0\" borderId=\"9\" xfId=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/><\/xf><xf numFmtId=\"44\" fontId=\"3\" fillId=\"0\" borderId=\"7\" xfId=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/><\/xf><xf numFmtId=\"44\" fontId=\"0\" fillId=\"0\" borderId=\"9\" xfId=\"1\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/><\/xf><xf numFmtId=\"44\" fontId=\"3\" fillId=\"0\" borderId=\"7\" xfId=\"1\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/><\/xf><xf numFmtId=\"44\" fontId=\"3\" fillId=\"0\" borderId=\"8\" xfId=\"1\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/><\/xf><xf numFmtId=\"164\" fontId=\"3\" fillId=\"2\" borderId=\"6\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/><\/xf><xf numFmtId=\"0\" fontId=\"4\" fillId=\"0\" borderId=\"6\" xfId=\"0\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment vertical=\"center\"/><\/xf><xf numFmtId=\"0\" fontId=\"3\" fillId=\"0\" borderId=\"7\" xfId=\"0\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\" vertical=\"center\"/><\/xf><xf numFmtId=\"0\" fontId=\"3\" fillId=\"0\" borderId=\"8\" xfId=\"0\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\" vertical=\"center\"/><\/xf><xf numFmtId=\"0\" fontId=\"3\" fillId=\"0\" borderId=\"7\" xfId=\"0\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/><\/xf><xf numFmtId=\"0\" fontId=\"3\" fillId=\"0\" borderId=\"8\" xfId=\"0\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/><\/xf><xf numFmtId=\"0\" fontId=\"3\" fillId=\"0\" borderId=\"9\" xfId=\"0\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\" vertical=\"center\"/><\/xf><xf numFmtId=\"0\" fontId=\"3\" fillId=\"0\" borderId=\"9\" xfId=\"0\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/><\/xf><xf numFmtId=\"44\" fontId=\"3\" fillId=\"0\" borderId=\"9\" xfId=\"1\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/><\/xf><xf numFmtId=\"164\" fontId=\"3\" fillId=\"2\" borderId=\"14\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/><\/xf><xf numFmtId=\"164\" fontId=\"3\" fillId=\"2\" borderId=\"15\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/><\/xf><xf numFmtId=\"164\" fontId=\"3\" fillId=\"2\" borderId=\"10\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\"/><\/xf><xf numFmtId=\"0\" fontId=\"4\" fillId=\"0\" borderId=\"11\" xfId=\"0\" applyFont=\"1\" applyBorder=\"1\"/><xf numFmtId=\"0\" fontId=\"2\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/><\/xf><xf numFmtId=\"0\" fontId=\"4\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"1\"/><xf numFmtId=\"164\" fontId=\"1\" fillId=\"3\" borderId=\"12\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\"/><\/xf><xf numFmtId=\"0\" fontId=\"5\" fillId=\"4\" borderId=\"3\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/><\/xf><xf numFmtId=\"0\" fontId=\"4\" fillId=\"0\" borderId=\"4\" xfId=\"0\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment vertical=\"center\"/><\/xf><xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"2\" xfId=\"0\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\"/><\/xf><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/><xf numFmtId=\"0\" fontId=\"4\" fillId=\"0\" borderId=\"6\" xfId=\"0\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/><\/xf><xf numFmtId=\"0\" fontId=\"8\" fillId=\"5\" borderId=\"6\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/><\/xf><xf numFmtId=\"164\" fontId=\"3\" fillId=\"6\" borderId=\"6\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\"/><\/xf><xf numFmtId=\"0\" fontId=\"4\" fillId=\"7\" borderId=\"6\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment vertical=\"center\"/><\/xf><xf numFmtId=\"0\" fontId=\"10\" fillId=\"0\" borderId=\"6\" xfId=\"0\" applyFont=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment horizontal=\"left\"/><\/xf><\/cellXfs><cellStyles count=\"2\"><cellStyle name=\"Moeda\" xfId=\"1\" builtinId=\"4\"/><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\"/><\/cellStyles><dxfs count=\"0\"/><tableStyles count=\"0\" defaultTableStyle=\"TableStyleMedium2\" defaultPivotStyle=\"PivotStyleLight16\"/><extLst><ext uri=\"{EB79DEF2-80B8-43e5-95BD-54CBDDF9020C}\" xmlns:x14=\"http://schemas.microsoft.com/office/spreadsheetml/2009/9/main\"><x14:slicerStyles defaultSlicerStyle=\"SlicerStyleLight1\"/><\/ext><ext uri=\"{9260A510-F301-46a8-8635-F512D64BE5F5}\" xmlns:x15=\"http://schemas.microsoft.com/office/spreadsheetml/2010/11/main\"><x15:timelineStyles defaultTimelineStyle=\"TimeSlicerStyleLight1\"/><\/ext><\/extLst><\/styleSheet>", "theme": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<a:theme xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" name=\"Office Theme\"><a:themeElements><a:clrScheme name=\"Office\"><a:dk1><a:sysClr val=\"windowText\" lastClr=\"000000\"/><\/a:dk1><a:lt1><a:sysClr val=\"window\" lastClr=\"FFFFFF\"/><\/a:lt1><a:dk2><a:srgbClr val=\"0E2841\"/><\/a:dk2><a:lt2><a:srgbClr val=\"E8E8E8\"/><\/a:lt2><a:accent1><a:srgbClr val=\"156082\"/><\/a:accent1><a:accent2><a:srgbClr val=\"E97132\"/><\/a:accent2><a:accent3><a:srgbClr val=\"196B24\"/><\/a:accent3><a:accent4><a:srgbClr val=\"0F9ED5\"/><\/a:accent4><a:accent5><a:srgbClr val=\"A02B93\"/><\/a:accent5><a:accent6><a:srgbClr val=\"4EA72E\"/><\/a:accent6><a:hlink><a:srgbClr val=\"467886\"/><\/a:hlink><a:folHlink><a:srgbClr val=\"96607D\"/><\/a:folHlink><\/a:clrScheme><a:fontScheme name=\"Office\"><a:majorFont><a:latin typeface=\"Aptos Display\" panose=\"02110004020202020204\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/><a:font script=\"Jpan\" typeface=\"游ゴシック Light\"/><a:font script=\"Hang\" typeface=\"맑은 고딕\"/><a:font script=\"Hans\" typeface=\"等线 Light\"/><a:font script=\"Hant\" typeface=\"新細明體\"/><a:font script=\"Arab\" typeface=\"Times New Roman\"/><a:font script=\"Hebr\" typeface=\"Times New Roman\"/><a:font script=\"Thai\" typeface=\"Tahoma\"/><a:font script=\"Ethi\" typeface=\"Nyala\"/><a:font script=\"Beng\" typeface=\"Vrinda\"/><a:font script=\"Gujr\" typeface=\"Shruti\"/><a:font script=\"Khmr\" typeface=\"MoolBoran\"/><a:font script=\"Knda\" typeface=\"Tunga\"/><a:font script=\"Guru\" typeface=\"Raavi\"/><a:font script=\"Cans\" typeface=\"Euphemia\"/><a:font script=\"Cher\" typeface=\"Plantagenet Cherokee\"/><a:font script=\"Yiii\" typeface=\"Microsoft Yi Baiti\"/><a:font script=\"Tibt\" typeface=\"Microsoft Himalaya\"/><a:font script=\"Thaa\" typeface=\"MV Boli\"/><a:font script=\"Deva\" typeface=\"Mangal\"/><a:font script=\"Telu\" typeface=\"Gautami\"/><a:font script=\"Taml\" typeface=\"Latha\"/><a:font script=\"Syrc\" typeface=\"Estrangelo Edessa\"/><a:font script=\"Orya\" typeface=\"Kalinga\"/><a:font script=\"Mlym\" typeface=\"Kartika\"/><a:font script=\"Laoo\" typeface=\"DokChampa\"/><a:font script=\"Sinh\" typeface=\"Iskoola Pota\"/><a:font script=\"Mong\" typeface=\"Mongolian Baiti\"/><a:font script=\"Viet\" typeface=\"Times New Roman\"/><a:font script=\"Uigh\" typeface=\"Microsoft Uighur\"/><a:font script=\"Geor\" typeface=\"Sylfaen\"/><a:font script=\"Armn\" typeface=\"Arial\"/><a:font script=\"Bugi\" typeface=\"Leelawadee UI\"/><a:font script=\"Bopo\" typeface=\"Microsoft JhengHei\"/><a:font script=\"Java\" typeface=\"Javanese Text\"/><a:font script=\"Lisu\" typeface=\"Segoe UI\"/><a:font script=\"Mymr\" typeface=\"Myanmar Text\"/><a:font script=\"Nkoo\" typeface=\"Ebrima\"/><a:font script=\"Olck\" typeface=\"Nirmala UI\"/><a:font script=\"Osma\" typeface=\"Ebrima\"/><a:font script=\"Phag\" typeface=\"Phagspa\"/><a:font script=\"Syrn\" typeface=\"Estrangelo Edessa\"/><a:font script=\"Syrj\" typeface=\"Estrangelo Edessa\"/><a:font script=\"Syre\" typeface=\"Estrangelo Edessa\"/><a:font script=\"Sora\" typeface=\"Nirmala UI\"/><a:font script=\"Tale\" typeface=\"Microsoft Tai Le\"/><a:font script=\"Talu\" typeface=\"Microsoft New Tai Lue\"/><a:font script=\"Tfng\" typeface=\"Ebrima\"/><\/a:majorFont><a:minorFont><a:latin typeface=\"Aptos Narrow\" panose=\"02110004020202020204\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/><a:font script=\"Jpan\" typeface=\"游ゴシック\"/><a:font script=\"Hang\" typeface=\"맑은 고딕\"/><a:font script=\"Hans\" typeface=\"等线\"/><a:font script=\"Hant\" typeface=\"新細明體\"/><a:font script=\"Arab\" typeface=\"Arial\"/><a:font script=\"Hebr\" typeface=\"Arial\"/><a:font script=\"Thai\" typeface=\"Tahoma\"/><a:font script=\"Ethi\" typeface=\"Nyala\"/><a:font script=\"Beng\" typeface=\"Vrinda\"/><a:font script=\"Gujr\" typeface=\"Shruti\"/><a:font script=\"Khmr\" typeface=\"DaunPenh\"/><a:font script=\"Knda\" typeface=\"Tunga\"/><a:font script=\"Guru\" typeface=\"Raavi\"/><a:font script=\"Cans\" typeface=\"Euphemia\"/><a:font script=\"Cher\" typeface=\"Plantagenet Cherokee\"/><a:font script=\"Yiii\" typeface=\"Microsoft Yi Baiti\"/><a:font script=\"Tibt\" typeface=\"Microsoft Himalaya\"/><a:font script=\"Thaa\" typeface=\"MV Boli\"/><a:font script=\"Deva\" typeface=\"Mangal\"/><a:font script=\"Telu\" typeface=\"Gautami\"/><a:font script=\"Taml\" typeface=\"Latha\"/><a:font script=\"Syrc\" typeface=\"Estrangelo Edessa\"/><a:font script=\"Orya\" typeface=\"Kalinga\"/><a:font script=\"Mlym\" typeface=\"Kartika\"/><a:font script=\"Laoo\" typeface=\"DokChampa\"/><a:font script=\"Sinh\" typeface=\"Iskoola Pota\"/><a:font script=\"Mong\" typeface=\"Mongolian Baiti\"/><a:font script=\"Viet\" typeface=\"Arial\"/><a:font script=\"Uigh\" typeface=\"Microsoft Uighur\"/><a:font script=\"Geor\" typeface=\"Sylfaen\"/><a:font script=\"Armn\" typeface=\"Arial\"/><a:font script=\"Bugi\" typeface=\"Leelawadee UI\"/><a:font script=\"Bopo\" typeface=\"Microsoft JhengHei\"/><a:font script=\"Java\" typeface=\"Javanese Text\"/><a:font script=\"Lisu\" typeface=\"Segoe UI\"/><a:font script=\"Mymr\" typeface=\"Myanmar Text\"/><a:font script=\"Nkoo\" typeface=\"Ebrima\"/><a:font script=\"Olck\" typeface=\"Nirmala UI\"/><a:font script=\"Osma\" typeface=\"Ebrima\"/><a:font script=\"Phag\" typeface=\"Phagspa\"/><a:font script=\"Syrn\" typeface=\"Estrangelo Edessa\"/><a:font script=\"Syrj\" typeface=\"Estrangelo Edessa\"/><a:font script=\"Syre\" typeface=\"Estrangelo Edessa\"/><a:font script=\"Sora\" typeface=\"Nirmala UI\"/><a:font script=\"Tale\" typeface=\"Microsoft Tai Le\"/><a:font script=\"Talu\" typeface=\"Microsoft New Tai Lue\"/><a:font script=\"Tfng\" typeface=\"Ebrima\"/><\/a:minorFont><\/a:fontScheme><a:fmtScheme name=\"Office\"><a:fillStyleLst><a:solidFill><a:schemeClr val=\"phClr\"/><\/a:solidFill><a:gradFill rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:lumMod val=\"110000\"/><a:satMod val=\"105000\"/><a:tint val=\"67000\"/><\/a:schemeClr><\/a:gs><a:gs pos=\"50000\"><a:schemeClr val=\"phClr\"><a:lumMod val=\"105000\"/><a:satMod val=\"103000\"/><a:tint val=\"73000\"/><\/a:schemeClr><\/a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:lumMod val=\"105000\"/><a:satMod val=\"109000\"/><a:tint val=\"81000\"/><\/a:schemeClr><\/a:gs><\/a:gsLst><a:lin ang=\"5400000\" scaled=\"0\"/><\/a:gradFill><a:gradFill rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:satMod val=\"103000\"/><a:lumMod val=\"102000\"/><a:tint val=\"94000\"/><\/a:schemeClr><\/a:gs><a:gs pos=\"50000\"><a:schemeClr val=\"phClr\"><a:satMod val=\"110000\"/><a:lumMod val=\"100000\"/><a:shade val=\"100000\"/><\/a:schemeClr><\/a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:lumMod val=\"99000\"/><a:satMod val=\"120000\"/><a:shade val=\"78000\"/><\/a:schemeClr><\/a:gs><\/a:gsLst><a:lin ang=\"5400000\" scaled=\"0\"/><\/a:gradFill><\/a:fillStyleLst><a:lnStyleLst><a:ln w=\"12700\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:schemeClr val=\"phClr\"/><\/a:solidFill><a:prstDash val=\"solid\"/><a:miter lim=\"800000\"/><\/a:ln><a:ln w=\"19050\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:schemeClr val=\"phClr\"/><\/a:solidFill><a:prstDash val=\"solid\"/><a:miter lim=\"800000\"/><\/a:ln><a:ln w=\"25400\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:schemeClr val=\"phClr\"/><\/a:solidFill><a:prstDash val=\"solid\"/><a:miter lim=\"800000\"/><\/a:ln><\/a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/><\/a:effectStyle><a:effectStyle><a:effectLst/><\/a:effectStyle><a:effectStyle><a:effectLst><a:outerShdw blurRad=\"57150\" dist=\"19050\" dir=\"5400000\" algn=\"ctr\" rotWithShape=\"0\"><a:srgbClr val=\"000000\"><a:alpha val=\"63000\"/><\/a:srgbClr><\/a:outerShdw><\/a:effectLst><\/a:effectStyle><\/a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val=\"phClr\"/><\/a:solidFill><a:solidFill><a:schemeClr val=\"phClr\"><a:tint val=\"95000\"/><a:satMod val=\"170000\"/><\/a:schemeClr><\/a:solidFill><a:gradFill rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"93000\"/><a:satMod val=\"150000\"/><a:shade val=\"98000\"/><a:lumMod val=\"102000\"/><\/a:schemeClr><\/a:gs><a:gs pos=\"50000\"><a:schemeClr val=\"phClr\"><a:tint val=\"98000\"/><a:satMod val=\"130000\"/><a:shade val=\"90000\"/><a:lumMod val=\"103000\"/><\/a:schemeClr><\/a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:shade val=\"63000\"/><a:satMod val=\"120000\"/><\/a:schemeClr><\/a:gs><\/a:gsLst><a:lin ang=\"5400000\" scaled=\"0\"/><\/a:gradFill><\/a:bgFillStyleLst><\/a:fmtScheme><\/a:themeElements><a:objectDefaults><a:lnDef><a:spPr/><a:bodyPr/><a:lstStyle/><a:style><a:lnRef idx=\"2\"><a:schemeClr val=\"accent1\"/><\/a:lnRef><a:fillRef idx=\"0\"><a:schemeClr val=\"accent1\"/><\/a:fillRef><a:effectRef idx=\"1\"><a:schemeClr val=\"accent1\"/><\/a:effectRef><a:fontRef idx=\"minor\"><a:schemeClr val=\"tx1\"/><\/a:fontRef><\/a:style><\/a:lnDef><\/a:objectDefaults><a:extraClrSchemeLst/><\/a:theme>", "head": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\" mc:Ignorable=\"x14ac xr xr2 xr3\" xmlns:x14ac=\"http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac\" xmlns:xr=\"http://schemas.microsoft.com/office/spreadsheetml/2014/revision\" xmlns:xr2=\"http://schemas.microsoft.com/office/spreadsheetml/2015/revision2\" xmlns:xr3=\"http://schemas.microsoft.com/office/spreadsheetml/2016/revision3\" xr:uid=\"{00000000-0001-0000-0000-000000000000}\"><dimension ref=\"__DIM__\"/><sheetViews><sheetView tabSelected=\"1\" workbookViewId=\"0\"><pane ySplit=\"6\" topLeftCell=\"A7\" activePane=\"bottomLeft\" state=\"frozen\"/><selection pane=\"bottomLeft\" activeCell=\"A7\" sqref=\"A7\"/><\/sheetView><\/sheetViews><sheetFormatPr defaultColWidth=\"14.44140625\" defaultRowHeight=\"15\" customHeight=\"1\" x14ac:dyDescent=\"0.3\"/><cols><col min=\"1\" max=\"1\" width=\"26.109375\" bestFit=\"1\" customWidth=\"1\"/><col min=\"2\" max=\"2\" width=\"31\" customWidth=\"1\"/><col min=\"3\" max=\"3\" width=\"8.5546875\" style=\"7\" bestFit=\"1\" customWidth=\"1\"/><col min=\"4\" max=\"4\" width=\"4.44140625\" bestFit=\"1\" customWidth=\"1\"/><col min=\"5\" max=\"5\" width=\"4.6640625\" customWidth=\"1\"/><col min=\"6\" max=\"6\" width=\"8.6640625\" customWidth=\"1\"/><col min=\"7\" max=\"7\" width=\"4.6640625\" customWidth=\"1\"/><col min=\"8\" max=\"8\" width=\"18.6640625\" bestFit=\"1\" customWidth=\"1\"/><col min=\"9\" max=\"9\" width=\"17\" bestFit=\"1\" customWidth=\"1\"/><\/cols>", "page": "<pageMargins left=\"0.25\" right=\"0.25\" top=\"0.75\" bottom=\"0.75\" header=\"0\" footer=\"0\"/><pageSetup paperSize=\"9\" orientation=\"landscape\"/>"};</script>
+<script>
+const DIAS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const NSLOT=10,INICIO=8*60,ALMOCO_MIN=80;
+const DUR=50;
+const ST={P:'Presencial',V:'Atividade Guiada',FJ:'Falta Justificada',NR:'Não Realizado'};
+const ST_DICA={P:'Atendimento presencial',V:'Atendimento por vídeo',FJ:'A paciente justificou a falta (não é cobrado)',NR:'Atendimento não realizado pela terapeuta (não é cobrado)'};
+const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const KEY='consultorio-marcinha-v4';
+let db, editId=null, editSlot=null;
+const state={dia:null};
+
+/* ---------- utilitários ---------- */
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const pct=v=>(v*100).toLocaleString('pt-BR',{maximumFractionDigits:0})+'%';
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=s=>{const[a,m,d]=s.split('-').map(Number);return new Date(a,m-1,d)};
+const hm=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+function diaCfg(d){db.cfg.dias=db.cfg.dias||{};return db.cfg.dias[d]||(db.cfg.dias[d]={almoco:4,bloq:[]})}
+function grade(d){const c=diaCfg(d);let t=INICIO;const out=[];
+  for(let i=0;i<NSLOT;i++){if(i===c.almoco){out.push({almoco:true,hora:hm(t),fim:hm(t+ALMOCO_MIN)});t+=ALMOCO_MIN}
+    out.push({i,hora:hm(t),bloq:c.bloq.includes(i)});t+=DUR}
+  return out}
+const horaSlot=(d,i)=>grade(d).find(x=>x.i===i).hora;
+const horaPac=p=>horaSlot(p.dia,p.slot);
+const livresDia=d=>grade(d).filter(x=>!x.almoco&&!x.bloq&&!db.pac.some(p=>p.dia===d&&p.slot===x.i&&p.sit!=='inativo')).length;
+const capDia=d=>NSLOT-diaCfg(d).bloq.length;
+const fimHora=h=>{const[a,b]=h.split(':').map(Number);const t=a*60+b+DUR;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
+const liq=v=>v*(1-db.cfg.imposto/100);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2200)}
+function salvar(){localStorage.setItem(KEY,JSON.stringify(db))}
+function fechar(id){document.getElementById(id).classList.remove('open')}
+const cobra=s=>s==='P'||s==='V';
+
+/* ---------- dados de exemplo (nomes fictícios) ---------- */
+function demo(){ // versão de uso: começa do zero
+  return {cfg:{imposto:10,valor:132,meta:8560,dias:{1:{almoco:4,bloq:[]},2:{almoco:4,bloq:[]},3:{almoco:4,bloq:[]},4:{almoco:4,bloq:[]},5:{almoco:4,bloq:[]}}},pac:[],reg:{},cal:{},avulsos:[],hist:{}};
+}
+function carregar(){try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!db||!db.pac){db=demo();salvar()}}
+
+/* ---------- abas ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='p-'+b.dataset.tab));
+  render();
+});
+function render(){renderPend();renderDia();renderGrade();renderFechMeses();renderFech();renderCal();renderFin()}
+function moverMesCal(n){const d=parse(state.cal+'-01');d.setMonth(d.getMonth()+n);state.cal=iso(d).slice(0,7);renderCal()}
+function renderCal(){
+  if(!state.cal)state.cal=iso(new Date()).slice(0,7);
+  const[a,m]=state.cal.split('-').map(Number);document.getElementById('cal-titulo').textContent=MESES[m-1]+' de '+a;
+  const hoje=iso(new Date());let h=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(x=>'<div class="wh">'+x+'</div>').join('');
+  const ini=new Date(a,m-1,1);ini.setDate(ini.getDate()-ini.getDay());
+  for(let i=0;i<42;i++){const d=new Date(ini);d.setDate(ini.getDate()+i);const ds=iso(d);const fora=d.getMonth()!==m-1;
+    if(i>=35&&fora)break;
+    const fo=folgaDe(ds),wd=d.getDay(),fds=wd===0||wd===6;
+    const it=itensDoDia(ds);let q='';
+    const fdsAb=fds&&!fo;
+    if(it.length&&!(fds&&fo)&&!(fo&&!it.some(x=>cobra(db.reg[ds+'|'+x.id])))){const real=it.filter(x=>cobra(db.reg[ds+'|'+x.id])).length;
+      q=ds<hoje?real+' de '+it.length+' realizadas':ds===hoje?it.length+' hoje · '+real+' feitas':it.length+' agendadas'}
+    h+='<div class="d'+(fora?' out':'')+(fds?' fds':'')+(ds===hoje?' hoje':'')+(fo&&!fds?(fo.tipo==='Férias'?' vac':' fer'):'')+(fo&&fds&&fo.tipo!=='Fim de Semana'?(fo.tipo==='Férias'?' vac':' fer'):'')+(fdsAb?' fdsab':'')+'" onclick="abrirDiaCal(\''+ds+'\')">'+
+      '<span class="n">'+d.getDate()+'</span>'+(fdsAb?'<span class="t" style="color:var(--mint)">Aberto</span>':'')+(fo&&fo.tipo!=='Fim de Semana'?'<span class="t">'+(fo.desc&&fo.desc.toLowerCase().startsWith(fo.tipo.toLowerCase())?esc(fo.desc):fo.tipo+(fo.desc?' · '+esc(fo.desc):''))+'</span>':'')+(q?'<span class="q">'+q+'</span>':'')+
+      '</div>'}
+  document.getElementById('cal').innerHTML=h;
+  const fim=iso(new Date(a,m,0)),ini2=state.cal+'-01';
+  const l=Object.keys(db.cal||{}).filter(ds=>ds>=ini2&&ds<=fim).sort();
+  document.getElementById('cal-folgas').innerHTML=l.length?l.map(ds=>{const c=db.cal[ds];return '<tr style="cursor:pointer" onclick="abrirDiaCal(\''+ds+'\')"><td class="sub" style="width:150px">'+DIAS[parse(ds).getDay()]+', '+dBR(ds)+'</td><td><b>'+(c.tipo==='Aberto'?'Aberto (fim de semana)':c.tipo)+'</b>'+(c.desc?' · '+esc(c.desc):'')+'</td></tr>'}).join(''):'<tr><td class="empty">Nenhum dia diferente do padrão neste mês</td></tr>';
+}
+function irAgenda(){document.querySelector('nav button[data-tab=controle]').click()}
+function irDia(ds){state.dia=ds;document.querySelector('nav button[data-tab=dia]').click()}
+
+/* ---------- ABA 1: agenda do dia ---------- */
+function irHoje(){let d=new Date();while(FDS(iso(d))&&folgaDe(iso(d)))d.setDate(d.getDate()+1);state.dia=iso(d);renderDia()}
+function moverDia(n){const d=parse(state.dia);do{d.setDate(d.getDate()+n)}while(FDS(iso(d))&&folgaDe(iso(d)));state.dia=iso(d);renderDia()}
+function itensDoDia(ds){
+  const wd=parse(ds).getDay();
+  const fixos=db.pac.filter(p=>db.reg[ds+'|'+p.id]||(p.dia===wd&&(!p.desde||ds>=p.desde)&&(p.sit==='ativo'||(p.sit==='inativo'&&p.fim&&ds<p.fim)))).map(p=>({id:p.id,nome:p.nome,hora:horaPac(p),valor:p.valor}));
+  const av=db.avulsos.filter(a=>a.data===ds).map(a=>({id:a.id,nome:a.nome,hora:a.hora,valor:a.valor,tipo:a.tipo}));
+  return fixos.concat(av).sort((a,b)=>a.hora.localeCompare(b.hora));
+}
+function renderDia(){
+  const ds=state.dia,d=parse(ds);
+  document.getElementById('dia-data').value=ds;
+  document.getElementById('dia-titulo').textContent=DIAS[d.getDay()]+', '+d.getDate()+' de '+MESES[d.getMonth()].toLowerCase();
+  const it=itensDoDia(ds);
+  const wd=d.getDay(),livres=livresDia(wd),alm=grade(wd).find(x=>x.almoco);
+  document.getElementById('dia-sub').textContent=it.length+' atendimentos · '+livres+' horário(s) vago(s)';
+  const fo=folgaDe(ds),bn=document.getElementById('dia-fechado');bn.style.display=fo?'block':'none';
+  if(fo)bn.textContent='🏖️ '+fo.tipo+(fo.desc?' · '+fo.desc:'')+' — as sessões deste dia contam como Clínica Fechada / Férias na efetividade. Se houve atendimento, marque normalmente.';
+  let prev=0,real=0,marc=0;
+  let h='<thead><tr><th>Horário</th><th>Paciente</th><th class="num">Valor</th><th class="num">Líquido (−'+db.cfg.imposto+'%)</th><th>Marcação</th></tr></thead><tbody>';
+  let almocoFeito=false;
+  it.forEach(i=>{
+    if(alm&&!almocoFeito&&i.hora>=alm.hora){h+='<tr class="lunch"><td colspan="5">🍽️ Almoço · '+alm.hora+' às '+alm.fim+'</td></tr>';almocoFeito=true}
+    const s=db.reg[ds+'|'+i.id];prev+=i.valor;if(s){marc++;if(cobra(s))real+=i.valor}
+    h+='<tr><td class="time">'+i.hora+' – '+fimHora(i.hora)+'</td><td>'+esc(i.nome)+(i.tipo?' <span class="tag av">'+i.tipo+'</span>':'')+'</td><td class="num">'+brl(i.valor)+'</td><td class="num">'+brl(liq(i.valor))+'</td><td><div class="chips">'+
+      Object.keys(ST).map(k=>'<button class="chip '+k+(s===k?' on':'')+'" title="'+ST_DICA[k]+'" onclick="marcar(\''+ds+'\',\''+i.id+'\',\''+k+'\')">'+ST[k]+'</button>').join('')+'</div></td></tr>';
+  });
+  if(!it.length)h+='<tr><td colspan="5" class="empty">Nenhum atendimento neste dia 🌷</td></tr>';
+  h+='</tbody>';
+  if(it.length)h+='<tfoot><tr><td colspan="2">Total do Dia</td><td class="num">'+brl(prev)+'</td><td class="num">'+brl(liq(prev))+'</td><td></td></tr></tfoot>';
+  document.getElementById('dia-tab').innerHTML=h;
+  document.getElementById('dia-kpis').innerHTML=
+    kpi('Previsto no Dia',brl(prev),'líquido '+brl(liq(prev)))+
+    kpi('Realizado / Cobrado',brl(real),'líquido '+brl(liq(real)),true)+
+    kpi('Marcados',marc+' de '+it.length,it.length-marc?'faltam '+(it.length-marc)+' para marcar':'tudo marcado ✨')+
+    kpi('Horários Vagos',livres,'de '+capDia(wd)+' disponíveis no dia');
+}
+function kpi(l,v,s,hi){return '<div class="kpi'+(hi?' hi':'')+'"><div class="l">'+l+'</div><div class="v">'+v+'</div>'+(s?'<div class="s">'+s+'</div>':'')+'</div>'}
+function marcar(ds,id,k){const key=ds+'|'+id;if(db.reg[key]===k)delete db.reg[key];else db.reg[key]=k;salvar();renderPend();renderDia()}
+function pascoa(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mes=Math.floor((h+l-7*m+114)/31),dia=((h+l-7*m+114)%31)+1;return new Date(y,mes-1,dia)}
+function feriadosConhecidos(y){const P=pascoa(y),rel=n=>{const d=new Date(P);d.setDate(d.getDate()+n);return iso(d)},f=md=>y+'-'+md;
+  return [[f('01-01'),'Feriado','Confraternização Universal'],[rel(-48),'Recesso','Segunda de Carnaval (ponto facultativo)'],[rel(-47),'Feriado','Carnaval (estadual RJ)'],
+   [rel(-2),'Feriado','Sexta-feira Santa'],[f('04-21'),'Feriado','Tiradentes'],[f('04-23'),'Feriado','São Jorge (estadual RJ)'],[f('05-01'),'Feriado','Dia do Trabalho'],
+   [rel(60),'Feriado','Corpus Christi (estadual RJ)'],[f('06-24'),'Feriado','São João Batista (municipal Niterói)'],[f('09-07'),'Feriado','Independência do Brasil'],
+   [f('10-12'),'Feriado','Nossa Senhora Aparecida'],[f('11-02'),'Feriado','Finados'],[f('11-15'),'Feriado','Proclamação da República'],
+   [f('11-20'),'Feriado','Consciência Negra'],[f('11-22'),'Feriado','Aniversário de Niterói (municipal)'],[f('12-25'),'Feriado','Natal']]}
+function semearFeriados(){db.cal=db.cal||{};db.semeados=db.semeados||{};const y0=new Date().getFullYear();let n=0;
+  for(const y of [y0,y0+1]){if(db.semeados[y])continue;db.semeados[y]=1;
+    feriadosConhecidos(y).forEach(([ds,tipo,desc])=>{if(!db.cal[ds]){db.cal[ds]={tipo,desc,auto:1};n++}})}
+  if(n)salvar()}
+function migrarCal(){ // períodos antigos (de–até) viram dias; Ponte vira Recesso
+  if(db.cal&&!db.folgas)return;db.cal=db.cal||{};
+  (db.folgas||[]).slice().sort((x,y)=>(y.tipo==='Feriado')-(x.tipo==='Feriado')).forEach(f=>{for(let d=parse(f.de);iso(d)<=f.ate;d.setDate(d.getDate()+1)){const ds=iso(d),w=d.getDay();if((w===0||w===6)&&f.tipo!=='Feriado')continue;
+    if(!db.cal[ds])db.cal[ds]={tipo:f.tipo==='Ponte'?'Recesso':f.tipo,desc:f.desc||'',auto:f.auto}}});
+  delete db.folgas;salvar()}
+const FDS=ds=>{const w=parse(ds).getDay();return w===0||w===6};
+function folgaDe(ds){const c=db.cal&&db.cal[ds];if(c)return c.tipo==='Aberto'?null:c;return FDS(ds)?{tipo:'Fim de Semana',desc:''}:null}
+function abrirDiaCal(ds){state.calDia=ds;const d=parse(ds),c=(db.cal||{})[ds],fds=FDS(ds);
+  document.getElementById('dc-tit').textContent=DIAS[d.getDay()]+', '+d.getDate()+' de '+MESES[d.getMonth()].toLowerCase()+' de '+d.getFullYear();
+  const atual=c?c.tipo:(fds?'Fim de Semana':'Aberto');
+  const ops=(fds?[['Fim de Semana','🌙 Fechado (Fim de Semana)'],['Aberto','✅ Aberto']]:[['Aberto','✅ Aberto']]).concat([['Feriado','🎉 Feriado'],['Recesso','🧳 Recesso'],['Férias','🏖️ Férias']]);
+  document.getElementById('dc-ops').innerHTML=ops.map(([k,n])=>'<button class="chip'+(k===atual?' on':'')+'" data-k="'+k+'" onclick="document.querySelectorAll(\'#dc-ops .chip\').forEach(b=>b.classList.toggle(\'on\',b===this))">'+n+'</button>').join('');
+  document.getElementById('dc-desc').value=c&&c.desc||'';
+  const it=itensDoDia(ds);document.getElementById('dc-info').textContent=it.length?it.length+(it.length>1?' sessões neste dia.':' sessão neste dia.'):'Nenhuma sessão neste dia.';
+  document.getElementById('m-cal').classList.add('open')}
+function salvarDiaCal(){const ds=state.calDia,b=document.querySelector('#dc-ops .chip.on');if(!b)return;const k=b.dataset.k,desc=document.getElementById('dc-desc').value.trim(),fds=FDS(ds);
+  db.cal=db.cal||{};
+  if((k==='Aberto'&&!fds)||(k==='Fim de Semana'&&fds))delete db.cal[ds];else db.cal[ds]={tipo:k,desc:k==='Aberto'?'':desc};
+  salvar();fechar('m-cal');render();toast('Dia atualizado')}
+const dBR=ds=>ds.slice(8)+'/'+ds.slice(5,7)+'/'+ds.slice(0,4);
+function abrirAvulso(){document.getElementById('a-fim').textContent='Término às '+fimHora(document.getElementById('a-hora').value||'17:00');document.getElementById('a-nome').value='';document.getElementById('a-valor').value=db.cfg.valor;
+  document.getElementById('nomes').innerHTML=db.pac.map(p=>'<option value="'+esc(p.nome)+'">').join('');document.getElementById('m-av').classList.add('open')}
+function salvarAvulso(){const n=document.getElementById('a-nome').value.trim();if(!n)return toast('Informe o nome');
+  db.avulsos.push({id:'a'+uid(),data:state.dia,nome:n,hora:document.getElementById('a-hora').value||'17:00',valor:+document.getElementById('a-valor').value||db.cfg.valor,tipo:document.getElementById('a-tipo').value});
+  salvar();fechar('m-av');renderDia();toast('Atendimento incluído')}
+
+/* ---------- ABA 2: controle ---------- */
+function renderGrade(){
+  let h=[1,2,3,4,5].map(d=>{const c=diaCfg(d);
+    return '<div class="gh">'+DIAS[d]+'<button class="btn almbtn" onclick="abrirAlmoco('+d+')">🍽️ '+(c.almoco>0?'Almoço '+almocoTxt(d,c.almoco).split(' – ')[0]:'Lançar Almoço')+'</button></div>'}).join('');
+  const cols=[1,2,3,4,5].map(d=>grade(d));
+  for(let r=0;r<NSLOT+1;r++)for(let c=0;c<5;c++){const d=c+1,x=cols[c][r];
+    if(!x){h+='<div></div>';continue}
+    if(x.almoco){h+='<div class="cell lunch">🍽️ '+x.hora+' – '+x.fim+'</div>';continue}
+    const p=db.pac.find(q=>q.dia===d&&q.slot===x.i&&q.sit!=='inativo');
+    const tm='<i>'+x.hora+'</i>';
+    h+=p?'<div class="cell busy'+(p.sit==='suspenso'?' susp':'')+'" onclick="abrirPaciente(\''+p.id+'\')">'+tm+'<b>'+esc(p.nome)+'</b><span>'+brl(p.valor)+'</span>'+(p.sit==='suspenso'?'<em class="suspd">Suspenso desde '+(p.suspDesde?dBR(p.suspDesde).slice(0,6)+p.suspDesde.slice(2,4):'—')+'</em>':'')+'</div>'
+      :x.bloq?'<div class="cell bloq" title="Clique para desbloquear" onclick="bloquear('+d+','+x.i+',false)">'+tm+'🔒 Bloqueado</div>'
+      :'<div class="cell free" onclick="abrirPaciente(null,'+d+','+x.i+')">'+tm+'＋ Vago</div>';
+  }
+  document.getElementById('grade').innerHTML=h;
+  let s='';
+  for(let d=1;d<=5;d++){const oc=db.pac.filter(x=>x.dia===d&&x.sit==='ativo').length;const su=db.pac.filter(x=>x.dia===d&&x.sit==='suspenso').length;const bl=diaCfg(d).bloq.length;const lv=livresDia(d);
+    s+='<div>'+oc+' ativas'+(su?' · '+su+' susp.':'')+(bl?' · '+bl+' bloq.':'')+' · <b>'+lv+' vago'+(lv===1?'':'s')+'</b></div>'}
+  document.getElementById('grade-sum').innerHTML=s;
+  const ret=db.pac.filter(p=>p.sit==='inativo').sort((a,b)=>(b.fim||'').localeCompare(a.fim||''));
+  document.getElementById('ret-box').style.display=ret.length?'':'none';document.getElementById('ret-tit').textContent='Pacientes Retiradas ('+ret.length+')';
+  let t='<tbody>';
+  ret.forEach(p=>{t+='<tr><td>'+esc(p.nome)+'</td><td class="sub">'+DIAS[p.dia]+' · '+horaPac(p)+'</td><td class="sub">'+(p.fim?'Retirada em '+dBR(p.fim):'Retirada')+'</td><td class="num"><button class="btn" onclick="reativar(\''+p.id+'\')">Reativar</button></td></tr>'});
+  document.getElementById('lista-pac').innerHTML=t+'</tbody>';
+}
+function opcoesHora(dia,atual){return grade(dia).filter(x=>!x.almoco&&(x.i===atual||(!x.bloq&&!db.pac.some(p=>p.dia===dia&&p.slot===x.i&&p.sit!=='inativo'&&p.id!==editId)))).map(x=>'<option value="'+x.i+'"'+(x.i===atual?' selected':'')+'>'+x.hora+'</option>').join('')}
+function almocoTxt(d,k){let t=INICIO+k*DUR;return hm(t)+' – '+hm(t+ALMOCO_MIN)}
+function abrirAlmoco(d){const c=diaCfg(d);document.getElementById('alm-t').textContent='Almoço de '+DIAS[d];
+  document.getElementById('alm-ops').innerHTML=[...Array(NSLOT-1).keys()].map(k=>k+1).map(k=>'<button class="chip'+(k===c.almoco?' on P':'')+'" onclick="mudarAlmoco('+d+','+k+')">'+almocoTxt(d,k)+'</button>').join('')+
+   '<button class="chip'+(c.almoco<1?' on NR':'')+'" onclick="mudarAlmoco('+d+',-1)">Sem Almoço</button>';
+  document.getElementById('m-alm').classList.add('open')}
+function mudarAlmoco(d,k){fechar('m-alm');const c=diaCfg(d),antes={};db.pac.forEach(p=>{if(p.dia===d&&p.sit!=='inativo')antes[p.id]=horaPac(p)});
+  c.almoco=k;salvar();const mud=db.pac.filter(p=>antes[p.id]&&antes[p.id]!==horaPac(p));render();
+  const msg='Almoço de '+DIAS[d]+(k<1?' retirado':' lançado às '+almocoTxt(d,k).split(' – ')[0]);toast(mud.length?msg+' · novo horário: '+mud.map(p=>p.nome+' '+horaPac(p)).join(', '):msg)}
+function bloquear(d,i,on){const c=diaCfg(d);c.bloq=c.bloq.filter(x=>x!==i);if(on)c.bloq.push(i);salvar();fechar('m-pac');render();toast(on?'Horário '+horaSlot(d,i)+' bloqueado':'Horário '+horaSlot(d,i)+' liberado')}
+function bloquearDoModal(){bloquear(editSlot.d,editSlot.i,true)}
+function abrirPaciente(id,dia,slot){
+  editId=id||null;editSlot=id?null:(slot!=null?{d:dia,i:slot}:null);const p=id?db.pac.find(x=>x.id===id):{nome:'',dia:dia||1,slot:slot!=null?slot:null,valor:db.cfg.valor,sit:'ativo'};
+  document.getElementById('m-pac-blq').style.display=editSlot?'':'none';
+  document.getElementById('m-pac-t').textContent=id?'Editar paciente':'Nova paciente';
+  document.getElementById('m-pac-del').style.display=id?'':'none';
+  document.getElementById('f-nome').value=p.nome;
+  const fd=document.getElementById('f-dia');fd.innerHTML=[1,2,3,4,5].map(d=>'<option value="'+d+'"'+(d===p.dia?' selected':'')+'>'+DIAS[d]+'</option>').join('');
+  const fh=document.getElementById('f-hora');fh.innerHTML=opcoesHora(p.dia,p.slot);
+  fd.onchange=()=>fh.innerHTML=opcoesHora(+fd.value,null);
+  document.getElementById('f-valor').value=p.valor;document.getElementById('f-desde').value=p.desde||iso(new Date());document.getElementById('f-sit').value=p.sit==='inativo'?'ativo':p.sit;
+  document.getElementById('m-pac').classList.add('open');setTimeout(()=>document.getElementById('f-nome').focus(),50);
+}
+function salvarPaciente(){
+  const nome=document.getElementById('f-nome').value.trim();const hv=document.getElementById('f-hora').value;
+  if(!nome)return toast('Informe o nome');if(hv==='')return toast('Não há horário vago neste dia');
+  const dados={nome,dia:+document.getElementById('f-dia').value,slot:+hv,valor:+document.getElementById('f-valor').value||db.cfg.valor,sit:document.getElementById('f-sit').value,desde:document.getElementById('f-desde').value||iso(new Date())};
+  const ant=editId?db.pac.find(x=>x.id===editId):null;
+  dados.suspDesde=dados.sit==='suspenso'?((ant&&ant.sit==='suspenso'&&ant.suspDesde)||iso(new Date())):null;
+  if(editId)Object.assign(ant,dados);else db.pac.push({id:uid(),...dados});
+  salvar();fechar('m-pac');render();toast(editId?'Paciente atualizada':'Paciente incluída');
+}
+function retirarPaciente(){const p=db.pac.find(x=>x.id===editId);p.sit='inativo';p.fim=iso(new Date());salvar();fechar('m-pac');render();toast(p.nome+' retirada da agenda (histórico mantido)')}
+function reativar(id){const p=db.pac.find(x=>x.id===id);if(db.pac.some(x=>x.id!==id&&x.dia===p.dia&&x.slot===p.slot&&x.sit!=='inativo')||diaCfg(p.dia).bloq.includes(p.slot)){abrirPaciente(id);return toast('O horário antigo está ocupado: escolha outro')}
+  p.sit='ativo';p.fim=null;salvar();render()}
+
+/* ---------- cálculo mensal ---------- */
+function mesesDisponiveis(){
+  const s=new Set(Object.keys(db.reg).map(k=>k.slice(0,7)));db.avulsos.forEach(a=>s.add(a.data.slice(0,7)));s.add(iso(new Date()).slice(0,7));
+  return [...s].sort().reverse();
+}
+function nomeMes(m){const[a,b]=m.split('-');return MESES[b-1]+'/'+a.slice(2)}
+function consolidar(mes){
+  const porPac={};const tot={P:0,V:0,FJ:0,NR:0,bruto:0,perdido:0};
+  const add=(id,nome,valor,dia,ds,s)=>{
+    const r=porPac[id]||(porPac[id]={nome,valor,dia,datas:[],ses:0,nr:0});
+    if(!(s in tot))return;tot[s]++;const dd=+ds.slice(8);
+    if(s==='NR'||s==='FJ'){r.nr++;tot.perdido+=valor;return}
+    r.datas.push(dd+(s==='V'?'(AG)':''));r.ses++;tot.bruto+=valor;
+  };
+  Object.entries(db.reg).forEach(([k,s])=>{
+    const[ds,id]=k.split('|');if(ds.slice(0,7)!==mes)return;
+    const p=db.pac.find(x=>x.id===id);if(p){add(id,p.nome,p.valor,p.dia,ds,s);return}
+    const a=db.avulsos.find(x=>x.id===id);if(a)add('av:'+a.nome,a.nome+' ('+a.tipo.toLowerCase()+')',a.valor,9,ds,s);
+  });
+  const linhas=Object.values(porPac).filter(r=>r.ses>0||r.nr>0).sort((a,b)=>a.dia-b.dia||a.nome.localeCompare(b.nome));
+  return {linhas,tot};
+}
+
+/* ---------- ABA 3: fechamento ---------- */
+function renderFechMeses(){const ms=mesesDisponiveis();[['fech-mes',ms[1]||ms[0]],['fin-mes',ms[0]]].forEach(([id,pad])=>{const el=document.getElementById(id);const v=el.value;
+  el.innerHTML=ms.map(m=>'<option value="'+m+'">'+nomeMes(m)+'</option>').join('');el.value=(v&&ms.includes(v))?v:pad})}
+function renderFech(){
+  const mes=document.getElementById('fech-mes').value;if(!mes)return;
+  const D=dadosFechamentoClinica(mes);let total=0,ses=0,pacs=0,nPend=0;
+  let h='<thead><tr><th>Paciente</th><th>Datas</th><th class="c">Sessões</th><th class="num">Valor Líquido Sessão</th><th class="num">Valor Total Terapeuta</th></tr></thead><tbody>';
+  const bloco=p=>{const n=p.linhas.length,v=p.ses*p.valor;total+=v;ses+=p.ses;if(p.ses)pacs++;
+    p.linhas.forEach((l,k)=>{const pd=p.pend[k]||[];if(pd.length)nPend+=pd.length;h+='<tr class="'+(k===n-1?'fim':'')+(pd.length?' pendr':'')+'">'+(k===0?'<td rowspan="'+n+'" class="pac">'+esc(p.nome)+'</td>':'')+'<td'+(l===XX&&!pd.length?' class="sub"':'')+'>'+l+(pd.length?'<div class="pendd">⚠️ Sem marcação: '+pd.join(', ')+'</div>':'')+'</td>'+
+      (k===0?'<td rowspan="'+n+'" class="c"><b>'+p.ses+'</b></td>':'')+
+      (k===0?'<td rowspan="'+n+'" class="num">'+brl(p.valor)+'</td><td rowspan="'+n+'" class="num"><b>'+brl(v)+'</b></td>':'')+'</tr>'})};
+  if(D.fixo.length)D.fixo.forEach(bloco);else h+='<tr><td colspan="5" class="empty">Nenhum atendimento realizado neste mês</td></tr>';
+  [['Avaliações',D.avaliacao],['Extra',D.extra]].forEach(([t,l])=>{h+='<tr class="secao"><td colspan="5">'+t+'</td></tr>';
+    if(l.length)l.forEach(bloco);else h+='<tr class="fim"><td class="sub">—</td><td></td><td></td><td></td><td></td></tr>'});
+  h+='</tbody><tfoot><tr><td colspan="2">A Receber</td><td class="c">'+ses+'</td><td></td><td class="num">'+brl(total)+'</td></tr></tfoot>';
+  document.getElementById('fech-tab').innerHTML=h;
+  const fa=document.getElementById('fech-alerta');fa.style.display=nPend?'block':'none';if(nPend)fa.textContent='⚠️ '+nPend+(nPend>1?' sessões':' sessão')+' deste mês ainda sem marcação (destacadas abaixo). Clique aqui para ver as Pendências.';
+  document.getElementById('fech-kpis').innerHTML=kpi('Pacientes Atendidas',pacs)+kpi('Sessões Realizadas',ses)+kpi('A Receber',brl(total),'valor do fechamento',true)+kpi('Líquido (após Imposto)',brl(liq(total)),'−'+db.cfg.imposto+'% de imposto');
+}
+/* ---------- Excel no formato da clínica ---------- */
+function zipStore(files){ // files: [{name, data:Uint8Array}]
+  const T=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0}
+  const crc=d=>{let c=0xFFFFFFFF;for(let i=0;i<d.length;i++)c=T[(c^d[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+  const enc=new TextEncoder();const parts=[];const central=[];let off=0;
+  const now=new Date();const dt=((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate();const tm=(now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1);
+  files.forEach(f=>{const nm=enc.encode(f.name),d=f.data,c=crc(d);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);
+    h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+    parts.push(new Uint8Array(h.buffer),nm,d);
+    const cd=new DataView(new ArrayBuffer(46));cd.setUint32(0,0x02014b50,true);cd.setUint16(4,20,true);cd.setUint16(6,20,true);cd.setUint16(8,0x0800,true);cd.setUint16(10,0,true);cd.setUint16(12,tm,true);cd.setUint16(14,dt,true);
+    cd.setUint32(16,c,true);cd.setUint32(20,d.length,true);cd.setUint32(24,d.length,true);cd.setUint16(28,nm.length,true);cd.setUint32(42,off,true);
+    central.push(new Uint8Array(cd.buffer),nm);off+=30+nm.length+d.length});
+  const cdSize=central.reduce((a,b)=>a+b.length,0);
+  const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cdSize,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...central,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+const XX='xxxxxxxxxxxxx'; // linha da agenda sem atendimento no mês
+function dadosFechamentoClinica(mes){
+  const grupos={avaliacao:{},extra:{},fixo:{}};
+  const grupo=(sec,nome,valor)=>{const k=nome.trim().toLowerCase();return grupos[sec][k]||(grupos[sec][k]={nome:nome.trim(),valor,dias:{}})};
+  const chave=(wd,p)=>wd+'|'+(p?String(p.slot).padStart(2,'0')+'|'+p.id:'');
+  Object.entries(db.reg).forEach(([k,s])=>{if(!cobra(s))return;const[ds,id]=k.split('|');if(ds.slice(0,7)!==mes)return;const wd=parse(ds).getDay(),o={d:+ds.slice(8),ag:s==='V'};
+    const p=db.pac.find(x=>x.id===id);if(p){const g=grupo('fixo',p.nome,p.valor),c=chave(wd,p);(g.dias[c]=g.dias[c]||[]).push(o);return}
+    const a=db.avulsos.find(x=>x.id===id);if(a){const g=grupo(a.tipo==='Extra'?'extra':'avaliacao',a.nome,a.valor),c=chave(wd,null);(g.dias[c]=g.dias[c]||[]).push(o)}});
+  // agenda inteira: toda paciente com horário na agenda do mês aparece, mesmo sem atendimento
+  const ini=mes+'-01',fim=fimMes(mes);
+  db.pac.filter(p=>(!p.desde||p.desde<=fim)&&(p.sit==='ativo'||p.sit==='suspenso'||(p.sit==='inativo'&&p.fim&&p.fim>ini))).forEach(p=>{
+    const g=grupo('fixo',p.nome,p.valor),c=chave(p.dia,p);g.dias[c]=g.dias[c]||[]});
+  // sessões já passadas sem marcação (só para alerta na tela; não vão para o Excel)
+  const hoje=iso(new Date());
+  for(let d=parse(ini);iso(d)<=fim&&iso(d)<hoje;d.setDate(d.getDate()+1)){const ds=iso(d);if(folgaDe(ds))continue;
+    itensDoDia(ds).forEach(i=>{if(db.reg[ds+'|'+i.id])return;const p=db.pac.find(x=>x.id===i.id),a=!p&&db.avulsos.find(x=>x.id===i.id);
+      const g=p?grupo('fixo',p.nome,p.valor):grupo(a.tipo==='Extra'?'extra':'avaliacao',a.nome,a.valor),c=p?chave(d.getDay(),p):chave(d.getDay(),null);
+      g.dias[c]=g.dias[c]||[];g.pend=g.pend||{};(g.pend[c]=g.pend[c]||[]).push(+ds.slice(8))})}
+  const lista=sec=>Object.values(grupos[sec]).map(g=>{const ks=Object.keys(g.dias).sort();
+    const linhas=ks.map(w=>g.dias[w].length?g.dias[w].sort((a,b)=>a.d-b.d).map(o=>o.d+(o.ag?'(AG)':'')).join(', '):XX);
+    const pend=ks.map(w=>(g.pend&&g.pend[w])||[]);
+    return {nome:g.nome,valor:g.valor,linhas,pend,ses:ks.reduce((a,w)=>a+g.dias[w].length,0)}}).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR',{sensitivity:'base'}));
+  return {fixo:lista('fixo'),avaliacao:lista('avaliacao'),extra:lista('extra')};
+}
+function xlsxFechamento(mes){
+  const[a,m]=mes.split('-');const D=dadosFechamentoClinica(mes);
+  const x=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const C=(r,s,v)=>{ if(v==null)return '<c r="'+r+'" s="'+s+'"/>';
+    if(typeof v==='number')return '<c r="'+r+'" s="'+s+'"><v>'+v+'</v></c>';
+    if(typeof v==='object')return '<c r="'+r+'" s="'+s+'"><f>'+v.f+'</f><v>'+v.v+'</v></c>';
+    return '<c r="'+r+'" s="'+s+'" t="inlineStr"><is><t xml:space="preserve">'+x(v)+'</t></is></c>'};
+  const rows=[],merges=[];let r=7,total=0;
+  const row=(n,cells,ht)=>rows.push('<row r="'+n+'" spans="1:9"'+(ht?' ht="'+ht+'" customHeight="1"':'')+'>'+cells.join('')+'</row>');
+  const adm=n=>{merges.push('D'+n+':E'+n,'F'+n+':G'+n);return [C('D'+n,33),C('E'+n,34),C('F'+n,33),C('G'+n,34)]};
+  const bloco=p=>{const n=p.linhas.length,ini=r,val=p.ses*p.valor;total+=val;
+    if(n===1){row(r,[C('A'+r,15,p.nome),C('B'+r,11,p.linhas[0]),C('C'+r,9,p.ses),...adm(r),C('H'+r,18,p.valor),C('I'+r,19,{f:'C'+r+'*H'+r,v:val})],15.75);r++;return}
+    p.linhas.forEach((l,i)=>{const pri=i===0,ult=i===n-1;
+      row(r,[C('A'+r,pri?35:ult?36:39,pri?p.nome:null),C('B'+r,11,l),C('C'+r,pri?37:ult?38:40,pri?p.ses:null),...adm(r),C('H'+r,30,pri?p.valor:null),C('I'+r,pri?31:ult?32:41,pri?{f:'C'+r+'*H'+r,v:val}:null)],15.75);r++});
+    merges.push('A'+ini+':A'+(r-1),'C'+ini+':C'+(r-1),'H'+ini+':H'+(r-1),'I'+ini+':I'+(r-1))};
+  D.fixo.forEach(bloco);
+  [['Avaliações',D.avaliacao],['Extra',D.extra]].forEach(([titulo,lst])=>{
+    merges.push('A'+r+':C'+r);row(r,[C('A'+r,54,titulo),C('B'+r,54),C('C'+r,54),...(merges.push('D'+r+':E'+r,'F'+r+':G'+r),[C('D'+r,55),C('E'+r,56),C('F'+r,55),C('G'+r,56)]),C('H'+r,20),C('I'+r,20)],15.75);r++;
+    if(lst.length)lst.forEach(bloco);
+    else{row(r,[C('A'+r,14),C('B'+r,13),C('C'+r,9),...adm(r),C('H'+r,18,db.cfg.valor),C('I'+r,19,{f:'C'+r+'*H'+r,v:0})],15.6);r++}
+  });
+  const ult=r-1;
+  const topo=[
+    '<row r="1" spans="1:9" ht="0.75" customHeight="1">'+[C('A1',1),C('B1',1),C('C1',6),C('D1',1),C('E1',1),C('F1',1),C('H1',46,'Valor bruto'),C('I1',44,{f:'SUM(F7:G'+ult+')',v:0})].join('')+'</row>',
+    '<row r="2" spans="1:9" thickBot="1">'+[C('A2',2,'Mês'),C('B2',5,MESES[m-1]),C('C2',6),C('D2',2,'Ano'),C('E2',51,+a),C('F2',52),C('H2',47),C('I2',45)].join('')+'</row>',
+    '<row r="3" spans="1:9" ht="14.4">'+[C('A3',1),C('B3',1),C('C3',6),C('D3',1),C('E3',1),C('F3',1),C('H3',46,'A receber'),C('I3',48,{f:'SUM(I7:I'+ult+')',v:total})].join('')+'</row>',
+    '<row r="4" spans="1:9" thickBot="1">'+[C('A4',3,'Terapeuta'),C('B4',5,'Marcia'),C('C4',6),C('D4',1),C('E4',1),C('F4',1),C('H4',47),C('I4',45)].join('')+'</row>',
+    '<row r="5" spans="1:9" thickBot="1">'+[C('H5',4,'Clínica'),C('I5',10)].join('')+'</row>',
+    '<row r="6" spans="1:9" ht="14.4">'+[C('A6',16,'Paciente'),C('B6',8,'Datas'),C('C6',8,'Sessões'),C('D6',49,'ADM'),C('E6',50),C('F6',49,'ADM'),C('G6',50),C('H6',8,'Valor liquido sessão'),C('I6',17,'Valor total terapeuta')].join('')+'</row>'];
+  merges.push('H1:H2','I1:I2','E2:F2','H3:H4','I3:I4','D6:E6','F6:G6');
+  const sheet=XL_TPL.head.replace('__DIM__','A1:I'+ult)+'<sheetData>'+topo.join('')+rows.join('')+'</sheetData><mergeCells count="'+merges.length+'">'+merges.map(m=>'<mergeCell ref="'+m+'"/>').join('')+'</mergeCells>'+XL_TPL.page+'<ignoredErrors><ignoredError sqref="B7:B'+ult+'" numberStoredAsText="1" twoDigitTextYear="1"/></ignoredErrors></worksheet>';
+  const NS='http://schemas.openxmlformats.org/';
+  const P={
+   '[Content_Types].xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="'+NS+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>',
+   '_rels/.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="'+NS+'package/2006/relationships"><Relationship Id="rId3" Type="'+NS+'officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/><Relationship Id="rId2" Type="'+NS+'package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId1" Type="'+NS+'officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+   'docProps/core.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="'+NS+'package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:creator>Clínica Espaço Apoio</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">'+new Date().toISOString().slice(0,19)+'Z</dcterms:created></cp:coreProperties>',
+   'docProps/app.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="'+NS+'officeDocument/2006/extended-properties"><Application>Microsoft Excel</Application></Properties>',
+   'xl/_rels/workbook.xml.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="'+NS+'package/2006/relationships"><Relationship Id="rId3" Type="'+NS+'officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="'+NS+'officeDocument/2006/relationships/theme" Target="theme/theme1.xml"/><Relationship Id="rId1" Type="'+NS+'officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+   'xl/workbook.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="'+NS+'spreadsheetml/2006/main" xmlns:r="'+NS+'officeDocument/2006/relationships"><workbookPr/><bookViews><workbookView/></bookViews><sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets><calcPr calcId="191028" fullCalcOnLoad="1"/></workbook>',
+   'xl/styles.xml':XL_TPL.styles,'xl/theme/theme1.xml':XL_TPL.theme,'xl/worksheets/sheet1.xml':sheet};
+  const enc=new TextEncoder();
+  return {blob:zipStore(Object.entries(P).map(([name,s])=>({name,data:enc.encode(s)}))),nome:'Planilha Fechamento Marcia - '+MESES[m-1]+a.slice(2)+'.xlsx'};
+}
+function pendMes(mes){return pendencias().filter(x=>x.ds&&x.ds.slice(0,7)===mes&&x.tipo!=='hoje')}
+function exportarExcel(forcar){
+  const mes=document.getElementById('fech-mes').value;
+  if(!forcar){const L=pendMes(mes);if(L.length){
+    document.getElementById('pe-txt').textContent=nomeMes(mes)+' ainda tem '+L.length+(L.length>1?' pendências':' pendência')+'. O ideal é resolver antes de emitir, para o fechamento sair completo.';
+    document.getElementById('pe-lista').innerHTML=L.map(x=>'<div class="pend-it"><span class="ic">'+x.ic+'</span><div class="tx"><b>'+x.tit+'</b><div class="sub">'+x.det+'</div></div><button class="btn" onclick="fechar(\'m-pe\');'+x.acao+'">Resolver</button></div>').join('');
+    document.getElementById('m-pe').classList.add('open');return}}
+  fechar('m-pe');const {blob,nome}=xlsxFechamento(mes);
+  const u=URL.createObjectURL(blob);const el=document.createElement('a');el.href=u;el.download=nome;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+  toast('Planilha gerada no formato da clínica');
+}
+
+
+/* ---------- ABA 4: financeiro ---------- */
+function brutoMes(m){const c=consolidar(m);return c.tot.P+c.tot.V+c.tot.FJ+c.tot.NR?c.tot.bruto:(db.hist[m]||0)}
+function renderFin(){
+  const mes=document.getElementById('fin-mes').value;if(!mes)return;
+  const {linhas,tot}=consolidar(mes);const meta=db.cfg.meta;
+  const atend=tot.P+tot.V+tot.FJ+tot.NR;const realiz=atend?(tot.P+tot.V)/atend:0;
+  const L=liq(tot.bruto);
+  // projeção: o que falta do mês pela agenda fixa x taxa de realização
+  const[a,mm]=mes.split('-').map(Number);const hoje=iso(new Date());let fut=0;
+  for(let d=new Date(a,mm-1,1);d.getMonth()===mm-1;d.setDate(d.getDate()+1)){const ds=iso(d);if(ds<hoje||folgaDe(ds))continue;
+    db.pac.filter(p=>p.dia===d.getDay()&&p.sit==='ativo'&&!db.reg[ds+'|'+p.id]).forEach(p=>fut+=p.valor)}
+  const ef=efetividade(mes+'-01',fimMes(mes));const efAno=renderEfet(mes);renderCap(mes,efAno);if(state.cltFin!==mes){state.cltFin=mes;state.cltMes=mes}renderCLT(state.cltMes);setFinSub(state.finSub||'resumo');
+  const taxaCob=ef.taxa!=null?ef.taxa:(efAno!=null?efAno:.85);
+  const proj=L+liq(fut)*taxaCob;
+  const ativas=db.pac.filter(p=>p.sit==='ativo').length,cap=[1,2,3,4,5].reduce((a,d)=>a+capDia(d),0);
+  document.getElementById('fin-meta-box').innerHTML=blocoMeta(mes,efAno,ativas);
+
+  document.getElementById('fin-kpis').innerHTML=
+    kpi('Líquido do Mês',brl(L),'bruto '+brl(tot.bruto),true)+
+    kpi('Meta Líquida',pct(meta?L/meta:0),brl(meta)+(L<meta?' · faltam '+brl(meta-L):' · meta batida 🎉'))+
+    kpi('Projeção do Mês',brl(proj),fut?'com a agenda restante':'mês encerrado')+
+    kpi('Efetividade da Agenda',ef.taxa==null?'—':pct(ef.taxa),ef.real+' realizados de '+(ef.prog-ef.fech)+' em dias abertos'+(ef.fech?' · total '+pct(ef.taxaTot)+' com '+ef.fech+' em dias fechados':'')+(ef.sem?' · '+ef.sem+' sem marcação':'')+(efAno!=null?' · ano '+pct(efAno):'')+' · recebido '+brl(liq(ef.vReal))+' de '+brl(liq(ef.vProg))+' possíveis')+
+    kpi('Sessões Realizadas',tot.P+tot.V,tot.P+' presenciais · '+tot.V+' em atividade guiada')+
+    kpi('Não Realizados',tot.NR+tot.FJ,(tot.FJ?tot.FJ+' faltas justificadas · ':'')+brl(liq(tot.perdido))+' líquido que deixou de entrar');
+  // lado: ocupação e mix
+  const pv=tot.P+tot.V;
+  document.getElementById('fin-lado').innerHTML='<h3>Agenda e Capacidade</h3>'+
+    barra('Ocupação da Semana',ativas+' de '+cap+' horários',ativas/cap)+
+    barra('Presencial',tot.P+(tot.P===1?' sessão':' sessões'),pv?tot.P/pv:0)+
+    barra('Atividade Guiada',tot.V+(tot.V===1?' sessão':' sessões'),pv?tot.V/pv:0)+
+
+    '<div class="sub" style="margin-top:10px">Ticket médio líquido: <b style="color:var(--text)">'+brl(linhas.length?L/Math.max(1,pv):0)+'</b> por sessão realizada.</div>';
+  renderChart(mes);
+}
+function efetividade(ini,fim){ // datas ISO inclusivas
+  const hoje=iso(new Date());const r={prog:0,real:0,nr:0,fj:0,sem:0,fech:0,vProg:0,vReal:0,vNr:0,vFj:0,vSem:0,vFech:0};
+  for(let d=parse(ini);iso(d)<=fim&&iso(d)<=hoje;d.setDate(d.getDate()+1)){const ds=iso(d);
+    const fo=folgaDe(ds);itensDoDia(ds).forEach(i=>{const s=db.reg[ds+'|'+i.id];if(ds===hoje&&!s&&!fo)return;r.prog++;r.vProg+=i.valor;if(cobra(s)){r.real++;r.vReal+=i.valor}else if(fo){r.fech++;r.vFech+=i.valor}else if(s==='NR'){r.nr++;r.vNr+=i.valor}else if(s==='FJ'){r.fj++;r.vFj+=i.valor}else{r.sem++;r.vSem+=i.valor}})}
+  const ab=r.prog-r.fech;r.taxa=ab?r.real/ab:null;r.taxaTot=r.prog?r.real/r.prog:null;return r}
+function fimMes(m){const[a,b]=m.split('-').map(Number);return iso(new Date(a,b,0))}
+function setEfModo(m){state.efModo=m;renderFin()}
+function renderEfet(mes){
+  const modo=state.efModo||'ano',ano=mes.slice(0,4),[A,M]=mes.split('-').map(Number);
+  document.querySelectorAll('#efet-modos button,#perdas-modos button').forEach(b=>b.classList.toggle('on',b.dataset.m===modo));
+  const rows=[];
+  if(modo==='ano'){const anos=new Set([+ano,new Date().getFullYear()]);Object.keys(db.reg).forEach(k=>anos.add(+k.slice(0,4)));
+    const l=[...anos].sort();for(let y=l[0];y<=l[l.length-1];y++)rows.push({lab:String(y),ini:y+'-01-01',fim:y+'-12-31',sel:String(y)===ano});}
+  else if(modo==='mes'){for(let k=1;k<=12;k++){const m=ano+'-'+String(k).padStart(2,'0');rows.push({lab:MESES[k-1],ini:m+'-01',fim:fimMes(m),sel:m===mes})}}
+  else if(modo==='semana'){const d=new Date(A,M-1,1);d.setDate(d.getDate()-((d.getDay()+6)%7));let n=1;
+    while(d<=parse(fimMes(mes))){const ini=iso(d),f=new Date(d);f.setDate(f.getDate()+6);const fim=iso(f);
+      rows.push({lab:'Semana '+(n++)+' · '+ini.slice(8)+'/'+ini.slice(5,7)+' a '+fim.slice(8)+'/'+fim.slice(5,7),ini:ini<mes+'-01'?mes+'-01':ini,fim:fim>fimMes(mes)?fimMes(mes):fim});d.setDate(d.getDate()+7)}}
+  else{for(let d=new Date(A,M-1,1);d.getMonth()===M-1;d.setDate(d.getDate()+1)){const wd=d.getDay(),ds=iso(d);if((wd===0||wd===6)&&folgaDe(ds))continue;
+    const fo=folgaDe(ds);rows.push({lab:DIAS[wd].slice(0,3)+' '+ds.slice(8)+'/'+ds.slice(5,7)+(fo?' · '+fo.tipo:''),ini:ds,fim:ds,sel:ds===iso(new Date())})}}
+  const tit={ano:'Por Ano',mes:'Por Mês · '+ano,semana:'Por Semana · '+MESES[M-1]+' de '+A,dia:'Por Dia · '+MESES[M-1]+' de '+A}[modo];
+  const col1={ano:'Ano',mes:'Mês',semana:'Semana',dia:'Dia'}[modo];
+  let h='<thead><tr><th>'+col1+'</th><th class="num">Programado</th><th class="num">Realizado</th><th class="num">Falta Justificada</th><th class="num">Não Realizado</th><th class="num">Sem Marcação</th><th class="num">Clínica Fechada / Férias</th><th style="width:20%">Efetividade (Dias Abertos)</th><th class="num">Efetividade Total</th><th class="num">Potencial Bruto</th><th class="num">Potencial Líquido</th><th class="num">Recebido Bruto</th><th class="num">Recebido Líquido</th></tr></thead><tbody>';
+  const K=['prog','real','fj','nr','sem','fech','vProg','vReal','vFj','vNr','vSem','vFech'],T={};K.forEach(x=>T[x]=0);
+  rows.forEach(r=>{const e=efetividade(r.ini,r.fim);K.forEach(x=>T[x]+=e[x]);
+    h+='<tr'+(r.sel?' style="background:#3a2a44"':'')+'><td>'+r.lab+'</td>'+(e.prog?'<td class="num">'+e.prog+'</td><td class="num">'+e.real+'</td><td class="num">'+(e.fj||'')+'</td><td class="num">'+(e.nr||'')+'</td><td class="num">'+(e.sem||'')+'</td><td class="num">'+(e.fech||'')+'</td><td>'+barraEf(e.taxa)+'</td><td class="num">'+(e.taxaTot==null?'—':pct(e.taxaTot))+'</td><td class="num sub">'+brl(e.vProg)+'</td><td class="num sub">'+brl(liq(e.vProg))+'</td><td class="num">'+brl(e.vReal)+'</td><td class="num"><b>'+brl(liq(e.vReal))+'</b></td>':'<td colspan="12" class="sub" style="text-align:center">—</td>')+'</tr>'});
+  const ab=T.prog-T.fech,ta=ab?T.real/ab:null,tt=T.prog?T.real/T.prog:null;
+  const tot={ano:'Total',mes:'Ano '+ano,semana:'Mês',dia:'Mês'}[modo];
+  h+='</tbody><tfoot><tr><td>'+tot+'</td><td class="num">'+T.prog+'</td><td class="num">'+T.real+'</td><td class="num">'+(T.fj||'')+'</td><td class="num">'+(T.nr||'')+'</td><td class="num">'+(T.sem||'')+'</td><td class="num">'+(T.fech||'')+'</td><td>'+barraEf(ta)+'</td><td class="num">'+(tt==null?'—':pct(tt))+'</td><td class="num">'+brl(T.vProg)+'</td><td class="num">'+brl(liq(T.vProg))+'</td><td class="num">'+brl(T.vReal)+'</td><td class="num">'+brl(liq(T.vReal))+'</td></tr></tfoot>';
+  document.getElementById('efet-tab').innerHTML=h;document.getElementById('efet-ano').textContent=tit;
+  renderPerdas(T,{ano:'Todos os Anos',mes:'Ano '+ano,semana:MESES[M-1]+' de '+A,dia:MESES[M-1]+' de '+A}[modo]);
+  return efetividade(ano+'-01-01',ano+'-12-31').taxa}
+function renderPerdas(T,tit){
+  const b1=v=>'<div class="row" style="gap:8px;flex-wrap:nowrap"><div class="bar-h" style="flex:1;margin:0"><div style="width:'+Math.min(100,v*100)+'%;background:#c96a8a"></div></div><b style="min-width:52px;text-align:right">'+(v*100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%</b></div>';
+  const L=[['Falta Justificada',T.fj,T.vFj],['Não Realizado',T.nr,T.vNr],['Sem Marcação',T.sem,T.vSem],['Clínica Fechada / Férias',T.fech,T.vFech]];
+  const tq=T.fj+T.nr+T.sem+T.fech,tv=T.vFj+T.vNr+T.vSem+T.vFech,P=T.vProg;
+  let h='<thead><tr><th>Motivo</th><th class="num">Sessões</th><th class="num">Perda Bruta</th><th class="num">Perda Líquida</th><th style="width:28%">% do Potencial</th></tr></thead><tbody>';
+  L.forEach(([n,q,v])=>{h+='<tr><td>'+n+'</td><td class="num">'+(q||'')+'</td><td class="num">'+(v?brl(v):'—')+'</td><td class="num">'+(v?brl(liq(v)):'—')+'</td><td>'+(P?b1(v/P):'—')+'</td></tr>'});
+  h+='</tbody><tfoot><tr><td>Total de Perdas</td><td class="num">'+tq+'</td><td class="num">'+brl(tv)+'</td><td class="num">'+brl(liq(tv))+'</td><td>'+(P?b1(tv/P):'—')+'</td></tr></tfoot>';
+  document.getElementById('perdas-tab').innerHTML=h;document.getElementById('perdas-tit').textContent=tit}
+/* ---------- PENDÊNCIAS ---------- */
+function pendencias(){
+  const hoje=iso(new Date()),L=[];
+  // início: primeira data relevante (início de paciente, marcação ou avulso), no máximo 2 anos atrás
+  let ini=hoje;db.pac.forEach(p=>{if(p.desde&&p.desde<ini)ini=p.desde});Object.keys(db.reg).forEach(k=>{if(k.slice(0,10)<ini)ini=k.slice(0,10)});db.avulsos.forEach(a=>{if(a.data<ini)ini=a.data});
+  const lim=new Date();lim.setFullYear(lim.getFullYear()-2);if(ini<iso(lim))ini=iso(lim);
+  // 1) dias passados com sessão sem marcação (dias fechados não contam)
+  for(let d=parse(ini);iso(d)<hoje;d.setDate(d.getDate()+1)){const ds=iso(d);if(folgaDe(ds))continue;
+    const sem=itensDoDia(ds).filter(i=>!db.reg[ds+'|'+i.id]);
+    if(sem.length)L.push({tipo:'marcar',ds,ic:'📝',tit:DIAS[d.getDay()]+', '+dBR(ds)+' · '+sem.length+(sem.length>1?' sessões sem marcação':' sessão sem marcação'),det:sem.map(i=>i.hora+' '+esc(i.nome)).join(' · '),acao:"irDia('"+ds+"')"})}
+  // 2) hoje: lembrete das que ainda faltam (não conta no alerta)
+  if(!folgaDe(hoje)){const sem=itensDoDia(hoje).filter(i=>!db.reg[hoje+'|'+i.id]);
+    if(sem.length)L.push({tipo:'hoje',ds:hoje,ic:'⏰',tit:'Hoje · '+sem.length+(sem.length>1?' sessões ainda sem marcação':' sessão ainda sem marcação'),det:'Lembrete: marcar até o fim do dia. '+sem.map(i=>i.hora+' '+esc(i.nome)).join(' · '),acao:"irDia('"+hoje+"')"})}
+  // 3) marcação em data futura
+  Object.keys(db.reg).forEach(k=>{const ds=k.slice(0,10);if(ds>hoje){const id=k.slice(11),p=db.pac.find(x=>x.id===id)||db.avulsos.find(x=>x.id===id);
+    L.push({tipo:'verif',ds,ic:'🔮',tit:'Marcação em data futura · '+dBR(ds),det:(p?esc(p.nome)+': ':'')+ST_NOME(db.reg[k])+' marcado antes de a sessão acontecer.',acao:"irDia('"+ds+"')"})}});
+  // 4) sessão marcada como realizada em dia fechado
+  const fe={};Object.keys(db.reg).forEach(k=>{const ds=k.slice(0,10);if(folgaDe(ds)&&cobra(db.reg[k])){const id=k.slice(11),p=db.pac.find(x=>x.id===id)||db.avulsos.find(x=>x.id===id);(fe[ds]=fe[ds]||[]).push(p?esc(p.nome):'?')}});
+  Object.keys(fe).sort().forEach(ds=>{const fo=folgaDe(ds),n=fe[ds].length;L.push({tipo:'verif',ds,ic:'🏖️',tit:(n>1?n+' sessões realizadas':'Sessão realizada')+' em dia fechado · '+dBR(ds)+' ('+fo.tipo+(fo.desc?' · '+esc(fo.desc):'')+')',det:fe[ds].join(', ')+'. Confira se houve atendimento ou se o dia fechado está errado.',acao:"irDia('"+ds+"')"})});
+  // 5) duas pacientes ativas no mesmo horário / paciente em horário bloqueado ou de almoço
+  for(let d=1;d<=5;d++){const g=grade(d),at=db.pac.filter(p=>p.dia===d&&p.sit==='ativo');const vis={};
+    at.forEach(p=>{const x=g.find(y=>y.i===p.slot);
+      if(vis[p.slot])L.push({tipo:'verif',ic:'👯',tit:'Duas pacientes no mesmo horário · '+DIAS[d]+' '+(x?x.hora:''),det:esc(vis[p.slot])+' e '+esc(p.nome)+'.',acao:'irAgenda()'});vis[p.slot]=p.nome;
+      if(x&&x.bloq)L.push({tipo:'verif',ic:'🔒',tit:'Paciente em horário bloqueado · '+DIAS[d]+' '+x.hora,det:esc(p.nome)+'.',acao:'irAgenda()'})})}
+  // 6) suspensas há mais de 30 dias
+  db.pac.filter(p=>p.sit==='suspenso'&&p.suspDesde).forEach(p=>{const n=Math.floor((parse(hoje)-parse(p.suspDesde))/864e5);
+    if(n>30)L.push({tipo:'lembr',ic:'⏸️',tit:esc(p.nome)+' suspensa há '+n+' dias',det:'Desde '+dBR(p.suspDesde)+'. Vale decidir se volta ou se sai da agenda; o horário fica preso enquanto isso.',acao:'irAgenda()'})});
+  // 7) backup: os dados ficam só neste aparelho
+  const ub=db.ultBackup,dias=ub?Math.floor((parse(hoje)-parse(ub))/864e5):null;
+  if(ub==null||dias>=7)L.push({tipo:'lembr',ic:'💾',tit:ub?'Último backup há '+dias+' dias':'Nenhum backup salvo ainda',det:'Os dados ficam guardados só neste aparelho. Salve um backup pelo menos uma vez por semana e guarde o arquivo fora do tablet (Google Drive, e-mail).',acao:'backup()'});
+  return L}
+function ST_NOME(s){return {P:'Presencial',V:'Atividade Guiada',FJ:'Falta Justificada',NR:'Não Realizado'}[s]||s}
+function renderPend(){
+  const L=pendencias(),alerta=L.filter(x=>x.tipo!=='hoje'),nm=L.filter(x=>x.tipo==='marcar');
+  const b=document.getElementById('pend-badge');b.textContent=alerta.length;b.style.display=alerta.length?'inline-block':'none';
+  const a=document.getElementById('dia-alerta');
+  if(nm.length){const ns=nm.reduce((t,x)=>t+(+x.tit.split(' · ')[1].split(' ')[0]),0);a.innerHTML='⚠️ '+ns+(ns>1?' sessões':' sessão')+' sem marcação em '+nm.length+(nm.length>1?' dias':' dia')+' que já passaram. Clique aqui para ver as Pendências.';a.style.display='block'}else a.style.display='none';
+  const grupos=[['marcar','Dias com Sessão sem Marcação'],['hoje','Hoje'],['verif','Possíveis Erros de Marcação ou Agenda'],['lembr','Lembretes']];
+  let h='';grupos.forEach(([t,n])=>{const g=L.filter(x=>x.tipo===t);if(!g.length)return;
+    h+='<h3 style="margin:14px 0 4px">'+n+' <span class="sub">('+g.length+')</span></h3>'+(t==='marcar'?g.slice().reverse():g).map(x=>'<div class="pend-it"><span class="ic">'+x.ic+'</span><div class="tx"><b>'+x.tit+'</b><div class="sub">'+x.det+'</div></div><button class="btn" onclick="'+x.acao+'">Resolver</button></div>').join('')});
+  document.getElementById('pend-lista').innerHTML=h||'<div class="empty" style="padding:20px;text-align:center">🎉 Nenhuma pendência. Tudo marcado!</div>'}
+function blocoMeta(mes,taxa,ativas){
+  const meta=db.cfg.meta||0,ano=+mes.slice(0,4),na=db.pac.filter(p=>p.sit!=='inativo'&&p.valor>0);
+  const vmin=na.length?Math.min(...na.map(p=>p.valor)):db.cfg.valor;
+  let ab=0;for(let d=new Date(ano,0,1);d.getFullYear()===ano;d.setDate(d.getDate()+1)){const w=d.getDay();if(w&&w<6&&!folgaDe(iso(d)))ab++}
+  const sem=ab/5/12,est=taxa==null,t=est?.85:taxa,porH=liq(vmin)*t*sem;
+  const N=meta>0?Math.ceil(meta/porH):0,livres=[1,2,3,4,5].reduce((a,d)=>a+livresDia(d),0),maxH=ativas+livres;
+  const atual=liq(db.pac.filter(p=>p.sit==='ativo').reduce((a,p)=>a+p.valor,0))*t*sem;
+  const B=x=>'<b style="color:var(--text)">'+x+'</b>';
+  let r;
+  if(!meta)r='Informe a meta para ver quantos horários são necessários.';
+  else{r='Para ganhar '+B(brl(meta))+' líquidos por mês, precisa-se de '+B(N+' horários semanais fixos com paciente')+'. Hoje são '+B(ativas)+' ocupados';
+    if(N<=ativas)r+=': a meta já está coberta pela agenda atual 🎉.';
+    else if(N<=maxH)r+='; faltam '+B((N-ativas)+' paciente'+(N-ativas>1?'s':''))+', e há '+livres+' vaga'+(livres===1?'':'s')+' livre'+(livres===1?'':'s')+'.';
+    else r+=' e só há '+livres+' vaga'+(livres===1?'':'s')+' livre'+(livres===1?'':'s')+': a agenda atual não comporta a meta. Com todos os '+maxH+' horários ocupados, o líquido estimado é '+B(brl(porH*maxH))+' por mês.'}
+  return '<div><h3 style="margin:0 0 8px">Meta Líquida e Horários Necessários</h3>'+
+    '<div class="row" style="gap:8px;margin-bottom:8px"><label class="sub" for="fin-meta">Meta Líquida Mensal (R$)</label><input id="fin-meta" type="number" step="100" min="0" style="width:130px" value="'+meta+'" onchange="db.cfg.meta=+this.value||0;salvar();renderFin()"></div>'+
+    '<div class="sub">'+r+'</div>'+
+    '<div class="sub" style="margin-top:8px">Agenda atual: cerca de '+B(brl(atual))+' líquidos por mês.</div>'+
+    '<div class="note" style="margin-top:8px">Conta: meta ÷ (menor valor de sessão '+brl(vmin)+' × 0,9 × efetividade '+pct(t)+(est?' estimada, ainda sem histórico':' apurada no ano')+' × '+sem.toLocaleString('pt-BR',{maximumFractionDigits:2})+' semanas abertas por mês). As semanas abertas já descontam feriados, recessos e férias do ano, que, para PJ, são perda.</div></div>'}
+function setFinSub(k){state.finSub=k;document.querySelectorAll('#fin-subs button').forEach(b=>b.classList.toggle('on',b.dataset.s===k));document.querySelectorAll('#p-financeiro .fsub').forEach(d=>d.style.display=d.dataset.s===k?'':'none')}
+function renderCLT(mes){
+  const anos=new Set([new Date().getFullYear(),+mes.slice(0,4)]);Object.keys(db.reg).forEach(k=>anos.add(+k.slice(0,4)));Object.keys(db.hist||{}).forEach(k=>anos.add(+k.slice(0,4)));
+  const la=[...anos].sort(),am=mes.slice(0,4);
+  document.getElementById('clt-ano').innerHTML=la.map(y=>'<option'+(String(y)===am?' selected':'')+'>'+y+'</option>').join('');
+  const op=[];la.forEach(y=>{for(let k=1;k<=12;k++){const m=y+'-'+String(k).padStart(2,'0');op.push('<option value="'+m+'"'+(m===mes?' selected':'')+'>'+nomeMes(m)+'</option>')}});
+  document.getElementById('clt-mes').innerHTML=op.join('');
+  const ano=mes.slice(0,4),hoje=iso(new Date()).slice(0,7);let Ra=0,nm=0;
+  for(let k=1;k<=12;k++){const m=ano+'-'+String(k).padStart(2,'0');if(m>hoje)break;const v=liq(brutoMes(m));Ra+=v;if(v)nm++}
+  const Rm=liq(brutoMes(mes)),c=x=>Math.round(x*100)/100,q=R=>{R=c(R);const S=c(R/1.2),d=c(S/12),f=c(S/36);return {R,S,d,f,g:c(R-S-d-f)}};
+  const a=q(Rm),b=q(Ra),td=(x,bold)=>'<td class="num">'+(bold?'<b>'+brl(x)+'</b>':brl(x))+'</td>';
+  let h='<thead><tr><th></th><th class="num">'+nomeMes(mes)+'</th><th class="num">Ano '+ano+(ano===hoje.slice(0,4)?' até agora':'')+'</th></tr></thead><tbody>';
+  h+='<tr><td><b>Salário Equivalente CLT</b></td>'+td(a.S,1)+td(b.S,1)+'</tr>';
+  h+='<tr><td colspan="3" style="padding-top:12px;color:var(--rose);font-weight:700">Quanto Guardar</td></tr>';
+  [['13º Salário (1/12)','d'],['1/3 de Férias (1/36)','f'],['FGTS (8%)','g']].forEach(([n,k])=>{h+='<tr><td style="padding-left:22px">'+n+'</td>'+td(a[k])+td(b[k])+'</tr>'});
+  h+='<tr><td style="padding-left:22px"><b>Subtotal a Guardar</b></td>'+td(c(a.d+a.f+a.g),1)+td(c(b.d+b.f+b.g),1)+'</tr>';
+  h+='</tbody><tfoot><tr><td>Líquido Recebido (Salário + Guardar)</td>'+td(a.R)+td(b.R)+'</tr></tfoot>';
+  document.getElementById('clt-tab').innerHTML=h;document.getElementById('clt-tit').textContent=nomeMes(mes)}
+function renderCap(mes,taxa){
+  const ano=mes.slice(0,4),na=db.pac.filter(p=>p.sit!=='inativo'&&p.valor>0);
+  const vmin=na.length?Math.min(...na.map(p=>p.valor)):db.cfg.valor;
+  let h='<thead><tr><th>Mês</th><th class="num">Dias Úteis</th><th class="num">Vagas</th><th class="num">Capacidade Bruta</th><th class="num">Capacidade Líquida</th><th class="num">Dias Fechados</th><th class="num">Perda Bruta Dias Fechados</th><th class="num">Perda Líquida Dias Fechados</th><th class="num">Líquido nos Dias Abertos</th><th class="num">Líquido × Efetividade</th></tr></thead><tbody>';
+  const T={d:0,v:0,df:0,vf:0};
+  for(let k=1;k<=12;k++){const m=ano+'-'+String(k).padStart(2,'0');let dd=0,vg=0,df=0,vf=0;
+    for(let d=parse(m+'-01');d.getMonth()===k-1;d.setDate(d.getDate()+1)){const wd=d.getDay();if(wd===0||wd===6)continue;dd++;vg+=capDia(wd);if(folgaDe(iso(d))){df++;vf+=capDia(wd)}}
+    T.d+=dd;T.v+=vg;T.df+=df;T.vf+=vf;h+=linhaCap(MESES[k-1],dd,vg,df,vf,vmin,taxa,m===mes)}
+  h+='</tbody><tfoot>'+linhaCap('Ano '+ano,T.d,T.v,T.df,T.vf,vmin,taxa,false).replace('<tr>','<tr>')+'</tfoot>';
+  document.getElementById('cap-tab').innerHTML=h;document.getElementById('cap-tit').textContent='Ano '+ano;
+  const vg=[1,2,3,4,5].reduce((a,d)=>a+capDia(d),0);
+  document.getElementById('cap-sub').innerHTML='Quanto a agenda renderia com todos os horários não bloqueados ocupados ('+vg+' vagas por semana), em todos os dias úteis, sempre pelo menor valor de sessão cadastrado hoje: <b style="color:var(--text)">'+brl(vmin)+'</b>. Para PJ, feriados, recessos e férias são perda: aparecem nas colunas de Dias Fechados e saem do Líquido nos Dias Abertos. A última coluna aplica a esse líquido a efetividade apurada no ano'+(taxa==null?', que ainda não existe.':' ('+pct(taxa)+', dias abertos).')+' Bloqueios e dias fechados são os de hoje; mudanças alteram a conta.'}
+function linhaCap(lab,dd,vg,df,vf,vmin,taxa,sel){const B=vg*vmin,F=vf*vmin,A=B-F;
+  return '<tr'+(sel?' style="background:#3a2a44"':'')+'><td>'+lab+'</td><td class="num">'+dd+'</td><td class="num">'+vg+'</td><td class="num sub">'+brl(B)+'</td><td class="num">'+brl(liq(B))+'</td><td class="num">'+(df||'')+'</td><td class="num sub">'+(F?'−'+brl(F):'—')+'</td><td class="num">'+(F?'−'+brl(liq(F)):'—')+'</td><td class="num">'+brl(liq(A))+'</td><td class="num"><b>'+(taxa==null?'—':brl(liq(A)*taxa))+'</b></td></tr>'}
+function barraEf(v){if(v==null)return '—';return '<div class="row" style="gap:8px;flex-wrap:nowrap"><div class="bar-h" style="flex:1;margin:0"><div style="width:'+Math.round(v*100)+'%"></div></div><b style="min-width:42px;text-align:right">'+pct(v)+'</b></div>'}
+function barra(l,s,v){return '<div style="margin:12px 0"><div class="row"><span>'+l+'</span><span class="spacer"></span><span class="sub">'+s+' · '+pct(v)+'</span></div><div class="bar-h"><div style="width:'+Math.min(100,v*100)+'%"></div></div></div>'}
+function renderChart(mesSel){
+  const fim=parse(mesSel+'-01');const meses=[];for(let i=11;i>=0;i--){const d=new Date(fim.getFullYear(),fim.getMonth()-i,1);meses.push(iso(d).slice(0,7))}
+  const vals=meses.map(m=>({m,v:liq(brutoMes(m))}));const meta=db.cfg.meta;
+  const W=640,H=250,pl=52,pr=10,pt=14,pb=28;const max=Math.max(meta,...vals.map(x=>x.v))*1.12;
+  const bw=(W-pl-pr)/vals.length;const y=v=>pt+(H-pt-pb)*(1-v/max);
+  let s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Líquido por mês">';
+  const step=max>15000?5000:2500;
+  for(let g=0;g<=max;g+=step)s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(g)+'" y2="'+y(g)+'" stroke="#3d2f49"/><text x="'+(pl-8)+'" y="'+(y(g)+4)+'" fill="#8d7b98" font-size="11" text-anchor="end">'+(g/1000)+'k</text>';
+  vals.forEach((x,i)=>{const bx=pl+i*bw+bw*.18,w=bw*.64,by=y(x.v),bh=Math.max(0,H-pb-by);
+    const sel=x.m===mesSel;
+    s+='<path d="M'+bx+','+(H-pb)+' V'+(by+4)+' q0,-4 4,-4 h'+(w-8)+' q4,0 4,4 V'+(H-pb)+' Z" fill="#d0628c" opacity="'+(sel?1:.62)+'"/>';
+    s+='<rect x="'+(pl+i*bw)+'" y="'+pt+'" width="'+bw+'" height="'+(H-pt-pb)+'" fill="transparent" data-i="'+i+'"/>';
+    s+='<text x="'+(bx+w/2)+'" y="'+(H-10)+'" fill="'+(sel?'#f6ebf3':'#8d7b98')+'" font-size="11" text-anchor="middle">'+MESES[+x.m.slice(5)-1].slice(0,3)+'</text>';
+  });
+  s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(meta)+'" y2="'+y(meta)+'" stroke="#f0c27b" stroke-width="2" stroke-dasharray="6 5"/>';
+  s+='</svg>';
+  const box=document.getElementById('chart');box.innerHTML='<div class="tip" id="tip"></div>'+s;
+  const tip=document.getElementById('tip');
+  box.querySelectorAll('rect[data-i]').forEach(r=>{r.onmousemove=e=>{const x=vals[+r.dataset.i];const b=box.getBoundingClientRect();
+    tip.innerHTML='<b>'+nomeMes(x.m)+'</b><br>Líquido: '+brl(x.v)+'<br>'+(x.v>=meta?'Acima':'Abaixo')+' da meta em '+brl(Math.abs(x.v-meta))+(db.hist[x.m]&&!consolidar(x.m).linhas.length?'<br><span style="color:#8d7b98">histórico da planilha</span>':'');
+    tip.style.display='block';tip.style.left=Math.min(e.clientX-b.left+12,b.width-190)+'px';tip.style.top=(e.clientY-b.top-10)+'px'};r.onmouseleave=()=>tip.style.display='none'});
+  document.getElementById('chart-tab').innerHTML='<tr><th>Mês</th><th class="num">Líquido</th><th class="num">vs Meta</th></tr>'+vals.map(x=>'<tr><td>'+nomeMes(x.m)+'</td><td class="num">'+brl(x.v)+'</td><td class="num">'+brl(x.v-meta)+'</td></tr>').join('');
+}
+
+/* ---------- ajustes e backup ---------- */
+function abrirConfig(){document.getElementById('c-imp').value=db.cfg.imposto;document.getElementById('c-val').value=db.cfg.valor;document.getElementById('c-meta').value=db.cfg.meta;document.getElementById('m-cfg').classList.add('open')}
+function salvarConfig(){Object.assign(db.cfg,{imposto:+document.getElementById('c-imp').value,valor:+document.getElementById('c-val').value,meta:+document.getElementById('c-meta').value});salvar();fechar('m-cfg');render();toast('Ajustes salvos')}
+function resetDemo(){if(!confirm('Apagar tudo e recarregar os dados de exemplo?'))return;db=demo();salvar();fechar('m-cfg');render()}
+function backup(){db.ultBackup=iso(new Date());salvar();renderPend();const b=new Blob([JSON.stringify(db,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup-consultorio-'+iso(new Date())+'.json';a.click()}
+function restaurar(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.pac)throw 0;db=d;salvar();render();toast('Backup carregado')}catch(e){toast('Arquivo inválido')}});inp.value=''}
+document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+
+let db_demoLimpar=0;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}carregar();migrarCal();semearFeriados();if(db_demoLimpar){Object.keys(db.reg).forEach(k=>{if(folgaDe(k.slice(0,10)))delete db.reg[k]});salvar()}irHoje();render();
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));</script>
+</body>
+</html>
