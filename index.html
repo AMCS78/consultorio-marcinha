@@ -296,7 +296,7 @@ body{position:relative;z-index:0}
   <div class="fsub" data-s="efetividade">
   <div class="card" style="margin-top:14px">
     <div class="row" style="margin-bottom:6px"><h3 style="margin:0">Efetividade · <span id="efet-ano"></span></h3><span class="spacer"></span><div class="seg" id="efet-modos"><button data-m="dia" onclick="setEfModo('dia')">Dia</button><button data-m="semana" onclick="setEfModo('semana')">Semana</button><button data-m="mes" onclick="setEfModo('mes')">Mês</button><button data-m="ano" onclick="setEfModo('ano')">Ano</button></div></div>
-    <div class="sub" style="margin-bottom:8px">Programado é tudo o que estava no Diário até hoje. Realizado é Presencial ou Atividade Guiada; Falta Justificada e Não Realizado contam como programado não realizado, em colunas separadas. Sem marcação conta como não realizado até ser marcado. No gráfico, a altura da barra são as sessões realizadas (Presencial e Atividade Guiada) e o número no topo é a Efetividade Total; as perdas ficam na aba Perdas. Potencial é o que a agenda programada renderia se tudo fosse realizado; Recebido é o que de fato entrou. Bruto é o valor das sessões; Líquido é o que fica como PJ, já sem o imposto. Sessões em feriado, recesso, férias ou fim de semana fechado ficam em Clínica Fechada / Férias. A Efetividade Total as inclui como perda e mostra a efetividade real; a Efetividade da Agenda (só dias abertos) as desconsidera e é a usada nas projeções de Capacidade, Meta e Salário.</div>
+    <div class="sub" style="margin-bottom:8px">Programado é tudo o que estava no Diário até hoje, incluindo os horários em suspensão. Realizado é Presencial ou Atividade Guiada; Falta Justificada, Não Realizado e Suspensão contam como programado não realizado, em colunas separadas. Sessão ainda sem marcação fica fora da conta até ser marcada. No gráfico, a altura da barra são as sessões realizadas (Presencial e Atividade Guiada) e o número no topo é a Efetividade Total; as perdas ficam na aba Perdas. Potencial é o que a agenda programada renderia se tudo fosse realizado; Recebido é o que de fato entrou. Bruto é o valor das sessões; Líquido é o que fica como PJ, já sem o imposto. Sessões em feriado, recesso, férias ou fim de semana fechado ficam em Clínica Fechada / Férias. A Efetividade Total as inclui como perda e mostra a efetividade real; a Efetividade da Agenda (só dias abertos) as desconsidera e é a usada nas projeções de Capacidade, Meta e Salário.</div>
     <div id="efet-leg" class="efleg"></div>
     <div id="efet-graf" style="position:relative"></div>
     <div id="efet-info" class="efinfo">Toque numa barra para ver os números.</div>
@@ -409,10 +409,10 @@ body{position:relative;z-index:0}
 
 <!-- modal pendências antes de emitir -->
 <div class="modal-bg" id="m-pe"><div class="modal">
-  <h2>⚠️ Há Pendências neste Mês</h2>
+  <h2>⚠️ Resolva as Pendências para Emitir</h2>
   <div class="sub" id="pe-txt" style="margin-bottom:8px"></div>
   <div id="pe-lista" style="max-height:320px;overflow:auto"></div>
-  <div class="row" style="margin-top:14px"><span class="spacer"></span><button class="btn" onclick="fechar('m-pe')">Voltar</button><button class="btn danger" onclick="exportarExcel(true)">Emitir Assim Mesmo</button></div>
+  <div class="row" style="margin-top:14px"><span class="spacer"></span><button class="btn" onclick="fechar('m-pe')">Voltar</button></div>
 </div></div>
 
 <!-- modal dia do calendário -->
@@ -858,10 +858,10 @@ function xlsxFechamento(mes){
   return {blob:zipStore(Object.entries(P).map(([name,s])=>({name,data:enc.encode(s)}))),nome:'Planilha Fechamento Marcia - '+MESES[m-1]+a.slice(2)+'.xlsx'};
 }
 function pendMes(mes){return pendencias().filter(x=>x.ds&&x.ds.slice(0,7)===mes&&x.tipo!=='hoje')}
-function exportarExcel(forcar){
+function exportarExcel(){
   const mes=document.getElementById('fech-mes').value;
-  if(!forcar){const L=pendMes(mes);if(L.length){
-    document.getElementById('pe-txt').textContent=nomeMes(mes)+' ainda tem '+L.length+(L.length>1?' pendências':' pendência')+'. O ideal é resolver antes de emitir, para o fechamento sair completo.';
+  {const L=pendMes(mes);if(L.length){ // mês com pendência aberta não fecha
+    document.getElementById('pe-txt').textContent=nomeMes(mes)+' ainda tem '+L.length+(L.length>1?' pendências':' pendência')+'. O Excel só é emitido com o mês sem pendências, para o fechamento sair completo.';
     document.getElementById('pe-lista').innerHTML=L.map(x=>'<div class="pend-it"><span class="ic">'+x.ic+'</span><div class="tx"><b>'+x.tit+'</b><div class="sub">'+x.det+'</div></div><button class="btn" onclick="fechar(\'m-pe\');'+x.acao+'">Resolver</button></div>').join('');
     document.getElementById('m-pe').classList.add('open');return}}
   fechar('m-pe');const {blob,nome}=xlsxFechamento(mes);
@@ -891,7 +891,7 @@ function renderFin(){
     kpi('Líquido do Mês',brl(L),'bruto '+brl(tot.bruto),true)+
     kpi('Meta Líquida',pct(meta?L/meta:0),brl(meta)+(L<meta?' · faltam '+brl(meta-L):' · meta batida 🎉'))+
     kpi('Projeção do Mês',brl(proj),fut?'com a agenda restante':'mês encerrado')+
-    kpi('Efetividade Total',ef.taxaTot==null?'—':pct(ef.taxaTot),ef.real+' realizados de '+ef.prog+' programados'+(ef.fech?' ('+ef.fech+' em dias fechados)':'')+' · Efetividade da Agenda '+(ef.taxa==null?'—':pct(ef.taxa))+' (só dias abertos)'+(ef.sem?' · '+ef.sem+' sem marcação':'')+(efAno!=null?' · Agenda no ano '+pct(efAno):'')+' · recebido '+brl(liq(ef.vReal))+' de '+brl(liq(ef.vProg))+' possíveis')+
+    kpi('Efetividade Total',ef.taxaTot==null?'—':pct(ef.taxaTot),ef.real+' realizados de '+ef.prog+' programados'+(ef.fech?' ('+ef.fech+' em dias fechados)':'')+' · Efetividade da Agenda '+(ef.taxa==null?'—':pct(ef.taxa))+' (só dias abertos)'+(ef.susp?' · '+ef.susp+' em suspensão':'')+(efAno!=null?' · Agenda no ano '+pct(efAno):'')+' · recebido '+brl(liq(ef.vReal))+' de '+brl(liq(ef.vProg))+' possíveis')+
     kpi('Sessões Realizadas',tot.P+tot.V,tot.P+' presenciais · '+tot.V+' em atividade guiada')+
     kpi('Não Realizados',tot.NR+tot.FJ,(tot.FJ?tot.FJ+' faltas justificadas · ':'')+brl(liq(tot.perdido))+' líquido que deixou de entrar');
   // lado: ocupação e mix
@@ -905,18 +905,20 @@ function renderFin(){
   renderChart(mes);
 }
 function efetividade(ini,fim){ // datas ISO inclusivas
-  const hoje=iso(new Date());const r={p:0,v:0,prog:0,real:0,nr:0,fj:0,sem:0,fech:0,vProg:0,vReal:0,vNr:0,vFj:0,vSem:0,vFech:0};
+  const hoje=iso(new Date());const r={p:0,v:0,prog:0,real:0,nr:0,fj:0,susp:0,fech:0,vProg:0,vReal:0,vNr:0,vFj:0,vSusp:0,vFech:0};
   for(let d=parse(ini);iso(d)<=fim&&iso(d)<=hoje;d.setDate(d.getDate()+1)){const ds=iso(d);
-    const fo=folgaDe(ds);itensDoDia(ds).forEach(i=>{const s=db.reg[ds+'|'+i.id];if(ds===hoje&&!s&&!fo)return;r.prog++;r.vProg+=i.valor;if(cobra(s)){r.real++;r.vReal+=i.valor;if(s==='V')r.v++;else r.p++}else if(fo){r.fech++;r.vFech+=i.valor}else if(s==='NR'){r.nr++;r.vNr+=i.valor}else if(s==='FJ'){r.fj++;r.vFj+=i.valor}else{r.sem++;r.vSem+=i.valor}})}
+    const fo=folgaDe(ds);itensDoDia(ds).forEach(i=>{const s=db.reg[ds+'|'+i.id];if(!s&&!fo)return; // sem marcação: fora do programado até ser marcada
+      r.prog++;r.vProg+=i.valor;if(cobra(s)){r.real++;r.vReal+=i.valor;if(s==='V')r.v++;else r.p++}else if(fo){r.fech++;r.vFech+=i.valor}else if(s==='NR'){r.nr++;r.vNr+=i.valor}else{r.fj++;r.vFj+=i.valor}});
+    suspensosDoDia(ds).forEach(i=>{r.prog++;r.vProg+=i.valor;if(fo){r.fech++;r.vFech+=i.valor}else{r.susp++;r.vSusp+=i.valor}})}
   const ab=r.prog-r.fech;r.taxa=ab?r.real/ab:null;r.taxaTot=r.prog?r.real/r.prog:null;return r}
 function mesInicial(){let m=iso(new Date()).slice(0,7);db.pac.forEach(p=>{if(p.desde&&p.desde.slice(0,7)<m)m=p.desde.slice(0,7)});Object.keys(db.reg).forEach(k=>{if(k.slice(0,7)<m)m=k.slice(0,7)});db.avulsos.forEach(a=>{if(a.data&&a.data.slice(0,7)<m)m=a.data.slice(0,7)});return m} // primeiro mês com dados lançados
 function fimMes(m){const[a,b]=m.split('-').map(Number);return iso(new Date(a,b,0))}
 function setEfModo(m){state.efModo=m;renderFin()}
 const EF_SER=[['p','Presencial','#338ced'],['v','Atividade Guiada','#e76624']];
-const PD_SER=[['fj','Falta Justificada','#e76624'],['nr','Não Realizado','#00a888'],['sem','Sem Marcação','#d28e05'],['fech','Clínica Fechada / Férias','#e24d8b']];
+const PD_SER=[['fj','Falta Justificada','#e76624'],['nr','Não Realizado','#00a888'],['susp','Suspensão','#d28e05'],['fech','Clínica Fechada / Férias','#e24d8b']];
 function graficoEfet(rows,modo){state.efG=[rows,modo];
   grafBarras('efet',rows,modo,EF_SER,e=>e.prog?Math.round(e.taxaTot*100)+'%':'',(r,e)=>'<b>'+r.lab+'</b> · Efetividade Total <b>'+pct(e.taxaTot)+'</b> · da Agenda '+(e.taxa==null?'—':pct(e.taxa))+' · Realizado '+e.real+' de '+e.prog+' programados ('+e.p+' presenciais, '+e.v+' em atividade guiada) · Recebido líquido '+brl(liq(e.vReal))+' de '+brl(liq(e.vProg)));
-  grafBarras('perdas',rows,modo,PD_SER,e=>e.prog&&e.prog-e.real?Math.round((e.prog-e.real)/e.prog*100)+'%':'',(r,e)=>{const q=e.prog-e.real,v=e.vFj+e.vNr+e.vSem+e.vFech;return '<b>'+r.lab+'</b> · Perda <b>'+pct(q/e.prog)+'</b> do programado · '+q+' de '+e.prog+' sessões'+(q?' ('+PD_SER.filter(x=>e[x[0]]).map(x=>x[1]+' '+e[x[0]]).join(', ')+')':'')+' · Perda líquida '+brl(liq(v))})}
+  grafBarras('perdas',rows,modo,PD_SER,e=>e.prog&&e.prog-e.real?Math.round((e.prog-e.real)/e.prog*100)+'%':'',(r,e)=>{const q=e.prog-e.real,v=e.vFj+e.vNr+e.vSusp+e.vFech;return '<b>'+r.lab+'</b> · Perda <b>'+pct(q/e.prog)+'</b> do programado · '+q+' de '+e.prog+' sessões'+(q?' ('+PD_SER.filter(x=>e[x[0]]).map(x=>x[1]+' '+e[x[0]]).join(', ')+')':'')+' · Perda líquida '+brl(liq(v))})}
 function grafBarras(id,rows,modo,SER,topo,txt){
   document.getElementById(id+'-leg').innerHTML=SER.map(x=>'<span><i style="background:'+x[2]+'"></i>'+x[1]+'</span>').join('');
   const gEl=document.getElementById(id+'-graf');if(!gEl.clientWidth)return;
@@ -955,20 +957,20 @@ function renderEfet(mes){
     const fo=folgaDe(ds);rows.push({lab:DIAS[wd].slice(0,3)+' '+ds.slice(8)+'/'+ds.slice(5,7)+(fo?' · '+fo.tipo:''),ini:ds,fim:ds,sel:ds===iso(new Date())})}}
   const tit={ano:'Por Ano',mes:'Por Mês · '+ano,semana:'Por Semana · '+MESES[M-1]+' de '+A,dia:'Por Dia · '+MESES[M-1]+' de '+A}[modo];
   const col1={ano:'Ano',mes:'Mês',semana:'Semana',dia:'Dia'}[modo];
-  let h='<thead><tr><th>'+col1+'</th><th class="num">Programado</th><th class="num">Realizado</th><th class="num">Falta Justificada</th><th class="num">Não Realizado</th><th class="num">Sem Marcação</th><th class="num">Clínica Fechada / Férias</th><th style="width:20%">Efetividade Total</th><th class="num">Efetividade da Agenda (Dias Abertos)</th><th class="num">Potencial Bruto</th><th class="num">Potencial Líquido</th><th class="num">Recebido Bruto</th><th class="num">Recebido Líquido</th></tr></thead><tbody>';
-  const K=['prog','real','fj','nr','sem','fech','vProg','vReal','vFj','vNr','vSem','vFech'],T={};K.forEach(x=>T[x]=0);
+  let h='<thead><tr><th>'+col1+'</th><th class="num">Programado</th><th class="num">Realizado</th><th class="num">Falta Justificada</th><th class="num">Não Realizado</th><th class="num">Suspensão</th><th class="num">Clínica Fechada / Férias</th><th style="width:20%">Efetividade Total</th><th class="num">Efetividade da Agenda (Dias Abertos)</th><th class="num">Potencial Bruto</th><th class="num">Potencial Líquido</th><th class="num">Recebido Bruto</th><th class="num">Recebido Líquido</th></tr></thead><tbody>';
+  const K=['prog','real','fj','nr','susp','fech','vProg','vReal','vFj','vNr','vSusp','vFech'],T={};K.forEach(x=>T[x]=0);
   rows.forEach(r=>{const e=efetividade(r.ini,r.fim);r.e=e;K.forEach(x=>T[x]+=e[x]);
-    h+='<tr'+(r.sel?' style="background:#3a2a44"':'')+'><td>'+r.lab+'</td>'+(e.prog?'<td class="num">'+e.prog+'</td><td class="num">'+e.real+'</td><td class="num">'+(e.fj||'')+'</td><td class="num">'+(e.nr||'')+'</td><td class="num">'+(e.sem||'')+'</td><td class="num">'+(e.fech||'')+'</td><td>'+barraEf(e.taxaTot)+'</td><td class="num">'+(e.taxa==null?'—':pct(e.taxa))+'</td><td class="num sub">'+brl(e.vProg)+'</td><td class="num sub">'+brl(liq(e.vProg))+'</td><td class="num">'+brl(e.vReal)+'</td><td class="num"><b>'+brl(liq(e.vReal))+'</b></td>':'<td colspan="12" class="sub" style="text-align:center">—</td>')+'</tr>'});
+    h+='<tr'+(r.sel?' style="background:#3a2a44"':'')+'><td>'+r.lab+'</td>'+(e.prog?'<td class="num">'+e.prog+'</td><td class="num">'+e.real+'</td><td class="num">'+(e.fj||'')+'</td><td class="num">'+(e.nr||'')+'</td><td class="num">'+(e.susp||'')+'</td><td class="num">'+(e.fech||'')+'</td><td>'+barraEf(e.taxaTot)+'</td><td class="num">'+(e.taxa==null?'—':pct(e.taxa))+'</td><td class="num sub">'+brl(e.vProg)+'</td><td class="num sub">'+brl(liq(e.vProg))+'</td><td class="num">'+brl(e.vReal)+'</td><td class="num"><b>'+brl(liq(e.vReal))+'</b></td>':'<td colspan="12" class="sub" style="text-align:center">—</td>')+'</tr>'});
   const ab=T.prog-T.fech,ta=ab?T.real/ab:null,tt=T.prog?T.real/T.prog:null;
   const tot={ano:'Total',mes:'Ano '+ano,semana:'Mês',dia:'Mês'}[modo];
-  h+='</tbody><tfoot><tr><td>'+tot+'</td><td class="num">'+T.prog+'</td><td class="num">'+T.real+'</td><td class="num">'+(T.fj||'')+'</td><td class="num">'+(T.nr||'')+'</td><td class="num">'+(T.sem||'')+'</td><td class="num">'+(T.fech||'')+'</td><td>'+barraEf(tt)+'</td><td class="num">'+(ta==null?'—':pct(ta))+'</td><td class="num">'+brl(T.vProg)+'</td><td class="num">'+brl(liq(T.vProg))+'</td><td class="num">'+brl(T.vReal)+'</td><td class="num">'+brl(liq(T.vReal))+'</td></tr></tfoot>';
+  h+='</tbody><tfoot><tr><td>'+tot+'</td><td class="num">'+T.prog+'</td><td class="num">'+T.real+'</td><td class="num">'+(T.fj||'')+'</td><td class="num">'+(T.nr||'')+'</td><td class="num">'+(T.susp||'')+'</td><td class="num">'+(T.fech||'')+'</td><td>'+barraEf(tt)+'</td><td class="num">'+(ta==null?'—':pct(ta))+'</td><td class="num">'+brl(T.vProg)+'</td><td class="num">'+brl(liq(T.vProg))+'</td><td class="num">'+brl(T.vReal)+'</td><td class="num">'+brl(liq(T.vReal))+'</td></tr></tfoot>';
   document.getElementById('efet-tab').innerHTML=h;graficoEfet(rows,modo);document.getElementById('efet-ano').textContent=tit;
   renderPerdas(T,{ano:'Todos os Anos',mes:'Ano '+ano,semana:MESES[M-1]+' de '+A,dia:MESES[M-1]+' de '+A}[modo]);
   return efetividade(ano+'-01-01',ano+'-12-31').taxa}
 function renderPerdas(T,tit){
   const b1=v=>'<div class="row" style="gap:8px;flex-wrap:nowrap"><div class="bar-h" style="flex:1;margin:0"><div style="width:'+Math.min(100,v*100)+'%;background:#c96a8a"></div></div><b style="min-width:52px;text-align:right">'+(v*100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%</b></div>';
-  const L=[['Falta Justificada',T.fj,T.vFj],['Não Realizado',T.nr,T.vNr],['Sem Marcação',T.sem,T.vSem],['Clínica Fechada / Férias',T.fech,T.vFech]];
-  const tq=T.fj+T.nr+T.sem+T.fech,tv=T.vFj+T.vNr+T.vSem+T.vFech,P=T.vProg;
+  const L=[['Falta Justificada',T.fj,T.vFj],['Não Realizado',T.nr,T.vNr],['Suspensão',T.susp,T.vSusp],['Clínica Fechada / Férias',T.fech,T.vFech]];
+  const tq=T.fj+T.nr+T.susp+T.fech,tv=T.vFj+T.vNr+T.vSusp+T.vFech,P=T.vProg;
   let h='<thead><tr><th>Motivo</th><th class="num">Sessões</th><th class="num">Perda Bruta</th><th class="num">Perda Líquida</th><th style="width:28%">% do Potencial</th></tr></thead><tbody>';
   L.forEach(([n,q,v])=>{h+='<tr><td>'+n+'</td><td class="num">'+(q||'')+'</td><td class="num">'+(v?brl(v):'—')+'</td><td class="num">'+(v?brl(liq(v)):'—')+'</td><td>'+(P?b1(v/P):'—')+'</td></tr>'});
   h+='</tbody><tfoot><tr><td>Total de Perdas</td><td class="num">'+tq+'</td><td class="num">'+brl(tv)+'</td><td class="num">'+brl(liq(tv))+'</td><td>'+(P?b1(tv/P):'—')+'</td></tr></tfoot>';
@@ -1131,6 +1133,6 @@ document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>
 
 let db_demoLimpar=0;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}carregar();migrarCal();semearFeriados();corrigirInicio();vincularGrupos();if(db_demoLimpar){Object.keys(db.reg).forEach(k=>{if(folgaDe(k.slice(0,10)))delete db.reg[k]});salvar()}irHoje();render();
 </script>
-<script>if('serviceWorker' in navigator){let rec=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rec)return;rec=true;location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()))}document.querySelectorAll('.brand p, header p').forEach((e,i)=>{if(!i)e.textContent+=' · versão v25'});</script>
+<script>if('serviceWorker' in navigator){let rec=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rec)return;rec=true;location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()))}document.querySelectorAll('.brand p, header p').forEach((e,i)=>{if(!i)e.textContent+=' · versão v26'});</script>
 </body>
 </html>
