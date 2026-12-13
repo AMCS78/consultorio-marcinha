@@ -188,6 +188,7 @@ body{position:relative;z-index:0}
   </div>
   <div class="hdr-actions">
     <button class="btn ghost" onclick="abrirConfig()">⚙️ Ajustes</button>
+    <button class="btn ghost" onclick="atualizarApp()">🔄 Atualizar App</button>
     <button class="btn ghost" onclick="backup()">💾 Salvar Backup</button>
     <label class="btn ghost" style="cursor:pointer">📂 Abrir Backup<input type="file" accept=".json" hidden onchange="restaurar(this)"></label>
   </div>
@@ -1037,6 +1038,11 @@ function renderChart(mesSel){
 function abrirConfig(){document.getElementById('c-imp').value=db.cfg.imposto;document.getElementById('c-val').value=db.cfg.valor;document.getElementById('c-meta').value=db.cfg.meta;document.getElementById('m-cfg').classList.add('open')}
 function salvarConfig(){Object.assign(db.cfg,{imposto:+document.getElementById('c-imp').value,valor:+document.getElementById('c-val').value,meta:+document.getElementById('c-meta').value});salvar();fechar('m-cfg');render();toast('Ajustes salvos')}
 function resetDemo(){if(!confirm('Apagar tudo e recarregar os dados de exemplo?'))return;db=demo();salvar();fechar('m-cfg');render()}
+async function atualizarApp(){ // busca a versão nova do app; os dados (localStorage) não são tocados
+  try{await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})}catch(e){alert('Sem internet agora. Conecte-se e tente de novo; os dados continuam salvos.');return}
+  try{if('serviceWorker' in navigator){const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}
+    if(window.caches){const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}}catch(e){}
+  location.reload()}
 function backup(){if(!state.consulta){db.ultBackup=iso(new Date());salvar();renderPend()}const b=new Blob([JSON.stringify(Object.assign({},db,{backupEm:new Date().toISOString()}),null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup-consultorio-'+iso(new Date())+'.json';a.click()}
 function restaurar(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{let d;try{d=JSON.parse(t);if(!d.pac)throw 0}catch(e){return toast('Arquivo inválido')}
     state.imp={d,quando:d.backupEm?new Date(d.backupEm):new Date(f.lastModified)};
@@ -1053,6 +1059,6 @@ document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>
 
 let db_demoLimpar=0;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}carregar();migrarCal();semearFeriados();corrigirInicio();vincularGrupos();if(db_demoLimpar){Object.keys(db.reg).forEach(k=>{if(folgaDe(k.slice(0,10)))delete db.reg[k]});salvar()}irHoje();render();
 </script>
-<script>if('serviceWorker' in navigator){let rec=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rec)return;rec=true;location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()))}document.querySelectorAll('.brand p, header p').forEach((e,i)=>{if(!i)e.textContent+=' · versão v17'});</script>
+<script>if('serviceWorker' in navigator){let rec=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rec)return;rec=true;location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()))}document.querySelectorAll('.brand p, header p').forEach((e,i)=>{if(!i)e.textContent+=' · versão v18'});</script>
 </body>
 </html>
