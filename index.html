@@ -332,6 +332,7 @@ body{position:relative;z-index:0}
     <div class="field"><label>Dia da Semana</label><select id="f-dia"></select></div>
     <div class="field"><label>Horário</label><select id="f-hora"></select></div>
   </div>
+  <div class="field" id="f-rem-box" style="display:none"><label>Novo horário vale a partir de</label><input id="f-rem" type="date"><div class="sub" style="margin-top:4px">Antes dessa data, as sessões continuam no horário antigo, com as marcações preservadas.</div></div>
   <div class="field" id="f-multi" style="display:none"><label>Horários (toque em um ou mais horários vagos)</label><div id="f-vagos" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-height:300px;overflow:auto"></div><div class="sub" id="f-vagos-n" style="margin-top:6px"></div></div>
   <div class="two">
     <div class="field"><label>Valor da Sessão (R$)</label><input id="f-valor" type="number" step="0.01"></div>
@@ -579,7 +580,7 @@ function renderGrade(){
   for(let d=1;d<=5;d++){const oc=db.pac.filter(x=>x.dia===d&&x.sit==='ativo').length;const su=db.pac.filter(x=>x.dia===d&&x.sit==='suspenso').length;const bl=diaCfg(d).bloq.length;const lv=livresDia(d);
     s+='<div>'+oc+' ativas'+(su?' · '+su+' susp.':'')+(bl?' · '+bl+' bloq.':'')+' · <b>'+lv+' vago'+(lv===1?'':'s')+'</b></div>'}
   document.getElementById('grade-sum').innerHTML=s;
-  const ret=db.pac.filter(p=>p.sit==='inativo').sort((a,b)=>(b.fim||'').localeCompare(a.fim||''));
+  const ret=db.pac.filter(p=>p.sit==='inativo'&&!p.remanejado).sort((a,b)=>(b.fim||'').localeCompare(a.fim||''));
   document.getElementById('ret-box').style.display=ret.length?'':'none';document.getElementById('ret-tit').textContent='Pacientes Retiradas ('+ret.length+')';
   let t='<tbody>';
   ret.forEach(p=>{t+='<tr><td>'+esc(p.nome)+'</td><td class="sub">'+DIAS[p.dia]+' · '+horaPac(p)+'</td><td class="sub">'+(p.fim?'Retirada em '+dBR(p.fim):'Retirada')+'</td><td class="num"><button class="btn" onclick="reativar(\''+p.id+'\')">Reativar</button></td></tr>'});
@@ -604,14 +605,15 @@ function abrirPaciente(id,dia,slot){
   document.getElementById('f-nome').value=p.nome;
   const fd=document.getElementById('f-dia');fd.innerHTML=[1,2,3,4,5].map(d=>'<option value="'+d+'"'+(d===p.dia?' selected':'')+'>'+DIAS[d]+'</option>').join('');
   const fh=document.getElementById('f-hora');fh.innerHTML=opcoesHora(p.dia,p.slot);
-  fd.onchange=()=>fh.innerHTML=opcoesHora(+fd.value,null);
+  fd.onchange=()=>{fh.innerHTML=opcoesHora(+fd.value,null);mostrarRem()};fh.onchange=mostrarRem;state.pacOrig=id?p.dia+'-'+p.slot:null;
   document.getElementById('f-valor').value=p.valor;document.getElementById('f-desde').value=p.desde||iso(new Date());document.getElementById('f-sit').value=p.sit==='inativo'?'ativo':p.sit;
-  state.pacAnt=id?p.sit:null;campoSusp();
+  state.pacAnt=id?p.sit:null;campoSusp();document.getElementById('f-rem').value=iso(new Date());mostrarRem();
   // novo: escolher vários horários vagos de uma vez
   document.getElementById('f-single').style.display=id?'':'none';document.getElementById('f-multi').style.display=id?'none':'';
   if(!id){state.vSel=new Set(slot!=null?[dia+'-'+slot]:[]);desenharVagos()}
   document.getElementById('m-pac').classList.add('open');setTimeout(()=>document.getElementById('f-nome').focus(),50);
 }
+function mostrarRem(){const b=document.getElementById('f-rem-box');b.style.display=editId&&state.pacOrig&&(document.getElementById('f-dia').value+'-'+document.getElementById('f-hora').value)!==state.pacOrig?'':'none'}
 function campoSusp(){const sit=document.getElementById('f-sit').value,ant=state.pacAnt,p=editId&&db.pac.find(x=>x.id===editId);
   const box=document.getElementById('f-susp-box'),lab=document.getElementById('f-susp-lab'),inp=document.getElementById('f-susp');
   if(sit==='suspenso'){box.style.display='';lab.textContent='Suspensa desde (pode ser data passada)';inp.value=(p&&p.sit==='suspenso'&&p.suspDesde)||iso(new Date())}
@@ -634,6 +636,11 @@ function salvarPaciente(){
   dados.suspDesde=dados.sit==='suspenso'?(fs||(ant&&ant.suspDesde)||iso(new Date())):null;
   if(ant&&ant.sit==='suspenso'&&dados.sit==='ativo'&&ant.suspDesde){const volta=fs||iso(new Date()),v=parse(volta);v.setDate(v.getDate()-1); // guarda o período suspenso
     if(iso(v)>=ant.suspDesde)dados.susp=(ant.susp||[]).concat([{de:ant.suspDesde,ate:iso(v)}])}
+  const mudou=ant&&(ant.dia!==dados.dia||ant.slot!==dados.slot),rem=document.getElementById('f-rem').value||iso(new Date());
+  if(mudou&&rem>(ant.desde||'')){ // remanejar: horário antigo encerra na data; novo começa nela (passado preservado)
+    const novo={...ant,...dados,id:uid(),desde:rem};delete novo.fim;delete novo.remanejado;
+    Object.assign(ant,{sit:'inativo',fim:rem,remanejado:novo.id});db.pac.push(novo);
+    salvar();fechar('m-pac');render();toast(dados.nome+' remanejada para '+DIAS[dados.dia]+' '+horaSlot(dados.dia,dados.slot)+' a partir de '+dBR(rem));return}
   if(editId)Object.assign(ant,dados);else db.pac.push({id:uid(),...dados});
   salvar();fechar('m-pac');render();toast(editId?'Paciente atualizada':'Paciente incluída');
 }
