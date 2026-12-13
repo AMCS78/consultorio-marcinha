@@ -213,6 +213,7 @@ body{position:relative;z-index:0}
       <input type="date" id="dia-data" onchange="state.dia=this.value;renderDia()">
       <button class="btn" onclick="irHoje()">Hoje</button>
       <span class="spacer"></span>
+      <button class="btn" onclick="abrirIncluir()">＋ Paciente neste Dia</button>
       <button class="btn primary" onclick="abrirAvulso()">＋ Avaliação / Extra</button>
     </div>
   </div>
@@ -232,6 +233,7 @@ body{position:relative;z-index:0}
       <span class="spacer"></span>
       <button class="btn primary" onclick="abrirPaciente()">＋ Novo Paciente</button>
     </div>
+    <div class="alerta" id="vinc-aviso" style="background:#1f3b4d;border-color:#3d6b88;color:#bfe3ff;cursor:default"></div>
     <div class="gridscroll"><div class="grid" id="grade"></div><div class="daysum" id="grade-sum"></div></div>
   </div>
   <details id="ret-box" style="margin-top:12px"><summary class="sub" style="cursor:pointer" id="ret-tit"></summary><div style="overflow-x:auto;margin-top:8px"><table id="lista-pac"></table></div></details>
@@ -332,6 +334,7 @@ body{position:relative;z-index:0}
     <div class="field"><label>Dia da Semana</label><select id="f-dia"></select></div>
     <div class="field"><label>Horário</label><select id="f-hora"></select></div>
   </div>
+  <div class="sub" id="f-vinc" style="display:none;margin:-4px 0 10px"></div>
   <div class="field" id="f-rem-box" style="display:none"><label>Novo horário vale a partir de</label><input id="f-rem" type="date"><div class="sub" style="margin-top:4px">Antes dessa data, as sessões continuam no horário antigo, com as marcações preservadas.</div></div>
   <div class="field" id="f-multi" style="display:none"><label>Horários (toque em um ou mais horários vagos)</label><div id="f-vagos" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-height:300px;overflow:auto"></div><div class="sub" id="f-vagos-n" style="margin-top:6px"></div></div>
   <div class="two">
@@ -342,6 +345,7 @@ body{position:relative;z-index:0}
   <div class="field"><label>Início na Agenda (primeiro dia de atendimento)</label><input id="f-desde" type="date"></div>
   <div class="row" style="margin-top:6px">
     <button class="btn danger" id="m-pac-del" onclick="retirarPaciente()">Retirar da Agenda</button>
+    <button class="btn" id="m-pac-del1" onclick="retirarPaciente(true)">Retirar só este Horário</button>
     <button class="btn" id="m-pac-blq" onclick="bloquearDoModal()">🔒 Bloquear Horário</button>
     <span class="spacer"></span>
     <button class="btn" onclick="fechar('m-pac')">Cancelar</button>
@@ -360,6 +364,15 @@ body{position:relative;z-index:0}
   </div>
   <div class="field"><label>Tipo</label><select id="a-tipo"><option>Avaliação</option><option>Extra</option></select></div>
   <div class="row"><span class="spacer"></span><button class="btn" onclick="fechar('m-av')">Cancelar</button><button class="btn primary" onclick="salvarAvulso()">Adicionar</button></div>
+</div></div>
+
+<!-- ajustes só do dia -->
+<div class="modal-bg" id="m-aj"><div class="modal">
+  <h2 id="aj-tit"></h2>
+  <div class="sub" style="margin-bottom:12px">Vale só para este dia. A Agenda não muda.</div>
+  <div id="aj-incl"><div class="field"><label>Paciente</label><select id="aj-pac"></select></div></div>
+  <div class="field" id="aj-hora-box"><label>Início (sessão de 50 min)</label><input id="aj-hora" type="time"></div>
+  <div class="row"><button class="btn danger" id="aj-rem" onclick="removerDoDia()">Remover deste Dia</button><button class="btn ghost" id="aj-desf" onclick="desfazerAjuste()">Voltar ao da Agenda</button><span class="spacer"></span><button class="btn" onclick="fechar('m-aj')">Cancelar</button><button class="btn primary" onclick="salvarAjuste()">Salvar</button></div>
 </div></div>
 
 <!-- modal almoço -->
@@ -486,11 +499,18 @@ function irDia(ds){state.dia=ds;document.querySelector('nav button[data-tab=dia]
 function irHoje(){let d=new Date();while(FDS(iso(d))&&folgaDe(iso(d)))d.setDate(d.getDate()+1);state.dia=iso(d);renderDia()}
 function moverDia(n){const d=parse(state.dia);do{d.setDate(d.getDate()+n)}while(FDS(iso(d))&&folgaDe(iso(d)));state.dia=iso(d);renderDia()}
 function suspensaEm(p,ds){return (p.sit==='suspenso'&&(!p.suspDesde||ds>=p.suspDesde))||(p.susp||[]).some(x=>ds>=x.de&&ds<=x.ate)}
+// ajustes de um dia (não mexem na Agenda): db.aj[ds+'|'+id]={acao:'rem'|'add'|'hora',hora}
+function ajDia(ds){const o={};Object.entries(db.aj||{}).forEach(([k,v])=>{if(k.slice(0,10)===ds)o[k.slice(11)]=v});return o}
+function suspensosDoDia(ds){const wd=parse(ds).getDay(),aj=ajDia(ds);
+  return db.pac.filter(p=>p.dia===wd&&!db.reg[ds+'|'+p.id]&&(!p.desde||ds>=p.desde)&&suspensaEm(p,ds)&&p.sit!=='inativo'&&!(aj[p.id]&&aj[p.id].acao==='rem')).map(p=>({id:p.id,nome:p.nome,hora:horaPac(p),valor:p.valor,susp:1}))}
 function itensDoDia(ds){
   const wd=parse(ds).getDay();
   const fixos=db.pac.filter(p=>db.reg[ds+'|'+p.id]||(p.dia===wd&&(!p.desde||ds>=p.desde)&&!suspensaEm(p,ds)&&(p.sit==='ativo'||p.sit==='suspenso'||(p.sit==='inativo'&&p.fim&&ds<p.fim)))).map(p=>({id:p.id,nome:p.nome,hora:horaPac(p),valor:p.valor}));
   const av=db.avulsos.filter(a=>a.data===ds).map(a=>({id:a.id,nome:a.nome,hora:a.hora,valor:a.valor,tipo:a.tipo}));
-  return fixos.concat(av).sort((a,b)=>a.hora.localeCompare(b.hora));
+  const aj=ajDia(ds);let L=fixos.concat(av).filter(i=>!(aj[i.id]&&aj[i.id].acao==='rem'));
+  L.forEach(i=>{if(aj[i.id]&&aj[i.id].hora){i.hora=aj[i.id].hora;i.aj=aj[i.id].acao==='add'?2:1}});
+  Object.entries(aj).forEach(([id,v])=>{if(v.acao!=='add'||L.some(i=>i.id===id))return;const p=db.pac.find(x=>x.id===id);if(p)L.push({id,nome:p.nome,hora:v.hora,valor:p.valor,aj:2})});
+  return L.sort((a,b)=>a.hora.localeCompare(b.hora));
 }
 function renderDia(){
   const ds=state.dia,d=parse(ds);
@@ -504,13 +524,16 @@ function renderDia(){
   let prev=0,real=0,marc=0;
   let h='<thead><tr><th>Horário</th><th>Paciente</th><th class="num">Valor</th><th class="num">Líquido (−'+db.cfg.imposto+'%)</th><th>Marcação</th></tr></thead><tbody>';
   let almocoFeito=false;
-  it.forEach(i=>{
+  const todos=it.concat(suspensosDoDia(ds)).sort((a,b)=>a.hora.localeCompare(b.hora));
+  todos.forEach(i=>{
     if(alm&&!almocoFeito&&i.hora>=alm.hora){h+='<tr class="lunch"><td colspan="5">🍽️ Almoço · '+alm.hora+' às '+alm.fim+'</td></tr>';almocoFeito=true}
+    if(i.susp){h+='<tr style="opacity:.6"><td class="time">'+i.hora+' – '+fimHora(i.hora)+'</td><td>'+esc(i.nome)+'</td><td class="num">'+brl(i.valor)+'</td><td class="num">—</td><td><span class="tag susp">⏸️ Suspenso (pela Agenda)</span></td></tr>';return}
     const s=db.reg[ds+'|'+i.id];prev+=i.valor;if(s){marc++;if(cobra(s))real+=i.valor}
-    h+='<tr><td class="time">'+i.hora+' – '+fimHora(i.hora)+'</td><td>'+esc(i.nome)+(i.tipo?' <span class="tag av">'+i.tipo+'</span>':'')+'</td><td class="num">'+brl(i.valor)+'</td><td class="num">'+brl(liq(i.valor))+'</td><td><div class="chips">'+
+    const fixo=!i.tipo&&db.pac.some(p=>p.id===i.id);
+    h+='<tr><td class="time">'+i.hora+' – '+fimHora(i.hora)+(i.aj===1?' <span class="tag av" title="Horário trocado só neste dia">horário só neste dia</span>':'')+'</td><td>'+esc(i.nome)+(i.tipo?' <span class="tag av">'+i.tipo+'</span>':'')+(i.aj===2?' <span class="tag av">incluída neste dia</span>':'')+(fixo?' <button class="btn ghost" style="padding:2px 10px;min-height:0" title="Ajustar só este dia" onclick="abrirAjuste(\''+i.id+'\')">⋯</button>':'')+'</td><td class="num">'+brl(i.valor)+'</td><td class="num">'+brl(liq(i.valor))+'</td><td><div class="chips">'+
       Object.keys(ST).map(k=>'<button class="chip '+k+(s===k?' on':'')+'" title="'+ST_DICA[k]+'" onclick="marcar(\''+ds+'\',\''+i.id+'\',\''+k+'\')">'+ST[k]+'</button>').join('')+'</div></td></tr>';
   });
-  if(!it.length)h+='<tr><td colspan="5" class="empty">Nenhum atendimento neste dia 🌷</td></tr>';
+  if(!todos.length)h+='<tr><td colspan="5" class="empty">Nenhum atendimento neste dia 🌷</td></tr>';
   h+='</tbody>';
   if(it.length)h+='<tfoot><tr><td colspan="2">Total do Dia</td><td class="num">'+brl(prev)+'</td><td class="num">'+brl(liq(prev))+'</td><td></td></tr></tfoot>';
   document.getElementById('dia-tab').innerHTML=h;
@@ -521,6 +544,26 @@ function renderDia(){
     kpi('Horários Vagos',livres,'de '+capDia(wd)+' disponíveis no dia');
 }
 function kpi(l,v,s,hi){return '<div class="kpi'+(hi?' hi':'')+'"><div class="l">'+l+'</div><div class="v">'+v+'</div>'+(s?'<div class="s">'+s+'</div>':'')+'</div>'}
+function abrirIncluir(){state.ajId=null;const ds=state.dia,ja=new Set(itensDoDia(ds).map(i=>i.id));const vist={};
+  const ops=db.pac.filter(p=>p.sit!=='inativo').sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')).filter(p=>{const g=p.grupo||p.id;if(vist[g]||ja.has(p.id))return false;vist[g]=1;return true});
+  if(!ops.length)return toast('Nenhum paciente disponível');
+  document.getElementById('aj-tit').textContent='Incluir Paciente em '+dBR(ds);document.getElementById('aj-incl').style.display='';
+  document.getElementById('aj-pac').innerHTML=ops.map(p=>'<option value="'+p.id+'">'+esc(p.nome)+'</option>').join('');
+  document.getElementById('aj-hora').value='17:00';document.getElementById('aj-rem').style.display='none';document.getElementById('aj-desf').style.display='none';
+  document.getElementById('m-aj').classList.add('open')}
+function abrirAjuste(id){state.ajId=id;const ds=state.dia,i=itensDoDia(ds).find(x=>x.id===id),a=(db.aj||{})[ds+'|'+id];
+  document.getElementById('aj-tit').textContent=i.nome+' · '+dBR(ds);document.getElementById('aj-incl').style.display='none';
+  document.getElementById('aj-hora').value=i.hora;document.getElementById('aj-rem').style.display='';document.getElementById('aj-desf').style.display=a?'':'none';
+  document.getElementById('m-aj').classList.add('open')}
+function salvarAjuste(){const ds=state.dia,h=document.getElementById('aj-hora').value;if(!h)return toast('Informe o horário');db.aj=db.aj||{};
+  if(state.ajId){const k=ds+'|'+state.ajId,a=db.aj[k];if(a&&a.acao==='add')a.hora=h;else db.aj[k]={acao:'hora',hora:h}}
+  else db.aj[ds+'|'+document.getElementById('aj-pac').value]={acao:'add',hora:h};
+  salvar();fechar('m-aj');render();toast('Ajuste salvo só para '+dBR(ds))}
+function removerDoDia(){const ds=state.dia,k=ds+'|'+state.ajId;
+  if(db.reg[k]&&!confirm('Esta sessão já tem marcação. Remover deste dia mesmo assim?'))return;
+  db.aj=db.aj||{};delete db.reg[k];if(db.aj[k]&&db.aj[k].acao==='add')delete db.aj[k];else db.aj[k]={acao:'rem'};
+  salvar();fechar('m-aj');render();toast('Removida só deste dia')}
+function desfazerAjuste(){const k=state.dia+'|'+state.ajId;if(db.aj[k]&&db.aj[k].acao==='add')delete db.reg[k];delete db.aj[k];salvar();fechar('m-aj');render();toast('Voltou ao que está na Agenda')}
 function marcar(ds,id,k){const key=ds+'|'+id;if(db.reg[key]===k)delete db.reg[key];else db.reg[key]=k;salvar();renderPend();renderDia()}
 function pascoa(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mes=Math.floor((h+l-7*m+114)/31),dia=((h+l-7*m+114)%31)+1;return new Date(y,mes-1,dia)}
 function feriadosConhecidos(y){const P=pascoa(y),rel=n=>{const d=new Date(P);d.setDate(d.getDate()+n);return iso(d)},f=md=>y+'-'+md;
@@ -533,6 +576,12 @@ function semearFeriados(){db.cal=db.cal||{};db.semeados=db.semeados||{};const y0
   for(const y of [y0,y0+1]){if(db.semeados[y])continue;db.semeados[y]=1;
     feriadosConhecidos(y).forEach(([ds,tipo,desc])=>{if(!db.cal[ds]){db.cal[ds]={tipo,desc,auto:1};n++}})}
   if(n)salvar()}
+function vincularGrupos(){ // pacientes com o mesmo nome viram um só (todos os horários ligados)
+  if(db.fixGrupo1)return;const g={},vinc=[];
+  db.pac.forEach(p=>{const k=p.nome.trim().toLowerCase();(g[k]=g[k]||[]).push(p)});
+  Object.values(g).forEach(l=>{const id=l[0].grupo||l[0].id;l.forEach(p=>p.grupo=p.grupo||id);const at=l.filter(p=>p.sit!=='inativo');if(at.length>1)vinc.push(l[0].nome+' ('+at.length+' horários)')});
+  db.fixGrupo1=1;db.avisoVinc=vinc;salvar()}
+const doGrupo=p=>db.pac.filter(x=>(x.grupo||x.id)===(p.grupo||p.id)&&x.sit!=='inativo');
 function corrigirInicio(){ // 13/12/26: pacientes cadastradas no 1º dia de uso ficaram com início = data do cadastro; a base começa em 01/12/2026
   if(db.fixInicio1)return;db.pac.forEach(p=>{if(p.desde&&p.desde>='2026-12-02'&&p.desde<='2026-12-15')p.desde='2026-12-01'});db.fixInicio1=1;salvar()}
 function migrarCal(){ // períodos antigos (de–até) viram dias; Ponte vira Recesso
@@ -562,7 +611,8 @@ function salvarAvulso(){const n=document.getElementById('a-nome').value.trim();i
   salvar();fechar('m-av');renderDia();toast('Atendimento incluído')}
 
 /* ---------- ABA 2: controle ---------- */
-function renderGrade(){
+function renderGrade(){const va=document.getElementById('vinc-aviso');
+  if(db.avisoVinc&&db.avisoVinc.length){va.style.display='block';va.innerHTML='🔗 Horários do mesmo paciente foram vinculados automaticamente (mesmo nome): '+db.avisoVinc.map(esc).join(', ')+'. Se algum for de pessoas diferentes, abra o horário e toque em "Desvincular". <button class="btn" style="margin-left:8px" onclick="db.avisoVinc=[];salvar();renderGrade()">Entendi</button>'}else va.style.display='none';
   let h=[1,2,3,4,5].map(d=>{const c=diaCfg(d);
     return '<div class="gh">'+DIAS[d]+'<button class="btn almbtn" onclick="abrirAlmoco('+d+')">🍽️ '+(c.almoco>0?'Almoço '+almocoTxt(d,c.almoco).split(' – ')[0]:'Lançar Almoço')+'</button></div>'}).join('');
   const cols=[1,2,3,4,5].map(d=>grade(d));
@@ -607,7 +657,9 @@ function abrirPaciente(id,dia,slot){
   const fh=document.getElementById('f-hora');fh.innerHTML=opcoesHora(p.dia,p.slot);
   fd.onchange=()=>{fh.innerHTML=opcoesHora(+fd.value,null);mostrarRem()};fh.onchange=mostrarRem;state.pacOrig=id?p.dia+'-'+p.slot:null;
   document.getElementById('f-valor').value=p.valor;document.getElementById('f-desde').value=p.desde||iso(new Date());document.getElementById('f-sit').value=p.sit==='inativo'?'ativo':p.sit;
-  state.pacAnt=id?p.sit:null;campoSusp();document.getElementById('f-rem').value=iso(new Date());mostrarRem();
+  state.pacAnt=id?p.sit:null;campoSusp();
+  const gr=id?doGrupo(p).filter(x=>x.id!==p.id):[],fv=document.getElementById('f-vinc');fv.style.display=gr.length?'':'none';document.getElementById('m-pac-del1').style.display=gr.length?'':'none';
+  if(gr.length)fv.innerHTML='🔗 Mesmo paciente também em: '+gr.map(x=>DIAS[x.dia]+' '+horaPac(x)).join(', ')+'. Nome, valor, suspensão e retirada valem para todos. <a href="#" onclick="event.preventDefault();desvincular()">Desvincular este horário</a> (se for outra pessoa).';document.getElementById('f-rem').value=iso(new Date());mostrarRem();
   // novo: escolher vários horários vagos de uma vez
   document.getElementById('f-single').style.display=id?'':'none';document.getElementById('f-multi').style.display=id?'none':'';
   if(!id){state.vSel=new Set(slot!=null?[dia+'-'+slot]:[]);desenharVagos()}
@@ -626,7 +678,7 @@ function desenharVagos(){let h='';for(let d=1;d<=5;d++){h+='<div><div class="sub
 function salvarPaciente(){
   if(!editId){const nome=document.getElementById('f-nome').value.trim();if(!nome)return toast('Informe o nome');if(!state.vSel.size)return toast('Escolha ao menos um horário');
     const sit=document.getElementById('f-sit').value,base={nome,valor:+document.getElementById('f-valor').value||db.cfg.valor,sit,desde:document.getElementById('f-desde').value||iso(new Date()),suspDesde:sit==='suspenso'?(document.getElementById('f-susp').value||iso(new Date())):null};
-    const n=state.vSel.size;[...state.vSel].forEach(k=>{const[d,i]=k.split('-').map(Number);db.pac.push({id:uid(),...base,dia:d,slot:i})});
+    const n=state.vSel.size,gid=uid();[...state.vSel].forEach(k=>{const[d,i]=k.split('-').map(Number);db.pac.push({id:uid(),...base,grupo:gid,dia:d,slot:i})});
     salvar();fechar('m-pac');render();toast(nome+' incluída em '+n+(n>1?' horários':' horário'));return}
   const nome=document.getElementById('f-nome').value.trim();const hv=document.getElementById('f-hora').value;
   if(!nome)return toast('Informe o nome');if(hv==='')return toast('Não há horário vago neste dia');
@@ -641,10 +693,13 @@ function salvarPaciente(){
     const novo={...ant,...dados,id:uid(),desde:rem};delete novo.fim;delete novo.remanejado;
     Object.assign(ant,{sit:'inativo',fim:rem,remanejado:novo.id});db.pac.push(novo);
     salvar();fechar('m-pac');render();toast(dados.nome+' remanejada para '+DIAS[dados.dia]+' '+horaSlot(dados.dia,dados.slot)+' a partir de '+dBR(rem));return}
-  if(editId)Object.assign(ant,dados);else db.pac.push({id:uid(),...dados});
+  if(editId){const gr=doGrupo(ant).filter(x=>x.id!==ant.id);Object.assign(ant,dados);
+    gr.forEach(x=>{const vol=x.sit==='suspenso'&&dados.sit==='ativo'&&x.suspDesde;Object.assign(x,{nome:dados.nome,valor:dados.valor,sit:dados.sit,suspDesde:dados.suspDesde});if(vol&&dados.susp){const ate=dados.susp[dados.susp.length-1].ate;if(ate>=vol)x.susp=(x.susp||[]).concat([{de:vol,ate}])}})}
+  else db.pac.push({id:uid(),...dados});
   salvar();fechar('m-pac');render();toast(editId?'Paciente atualizada':'Paciente incluída');
 }
-function retirarPaciente(){const p=db.pac.find(x=>x.id===editId);p.sit='inativo';p.fim=iso(new Date());salvar();fechar('m-pac');render();toast(p.nome+' retirada da agenda (histórico mantido)')}
+function retirarPaciente(so){const p=db.pac.find(x=>x.id===editId),l=so?[p]:doGrupo(p),h=iso(new Date());l.forEach(x=>{x.sit='inativo';x.fim=h});salvar();fechar('m-pac');render();toast(p.nome+(so?': horário retirado':' retirada da agenda')+' (histórico mantido)')}
+function desvincular(){const p=db.pac.find(x=>x.id===editId);p.grupo=uid();salvar();abrirPaciente(editId);toast('Horário desvinculado')}
 function reativar(id){const p=db.pac.find(x=>x.id===id);if(db.pac.some(x=>x.id!==id&&x.dia===p.dia&&x.slot===p.slot&&x.sit!=='inativo')||diaCfg(p.dia).bloq.includes(p.slot)){abrirPaciente(id);return toast('O horário antigo está ocupado: escolha outro')}
   p.sit='ativo';p.fim=null;salvar();render()}
 
@@ -996,7 +1051,7 @@ function sairConsulta(){state.consulta=null;document.getElementById('consulta-fa
 function substituirDados(){const {d}=state.imp;fechar('m-imp');if(state.consulta)sairConsulta();db=d;salvar();migrarCal();render();toast('Dados deste aparelho substituídos pelo backup')}
 document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
 
-let db_demoLimpar=0;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}carregar();migrarCal();semearFeriados();corrigirInicio();if(db_demoLimpar){Object.keys(db.reg).forEach(k=>{if(folgaDe(k.slice(0,10)))delete db.reg[k]});salvar()}irHoje();render();
+let db_demoLimpar=0;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}carregar();migrarCal();semearFeriados();corrigirInicio();vincularGrupos();if(db_demoLimpar){Object.keys(db.reg).forEach(k=>{if(folgaDe(k.slice(0,10)))delete db.reg[k]});salvar()}irHoje();render();
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));</script>
 </body>
