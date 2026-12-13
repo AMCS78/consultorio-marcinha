@@ -940,10 +940,7 @@ function pendencias(){
     at.forEach(p=>{const x=g.find(y=>y.i===p.slot);
       if(vis[p.slot])L.push({tipo:'verif',ic:'👯',tit:'Duas pacientes no mesmo horário · '+DIAS[d]+' '+(x?x.hora:''),det:esc(vis[p.slot])+' e '+esc(p.nome)+'.',acao:'irAgenda()'});vis[p.slot]=p.nome;
       if(x&&x.bloq)L.push({tipo:'verif',ic:'🔒',tit:'Paciente em horário bloqueado · '+DIAS[d]+' '+x.hora,det:esc(p.nome)+'.',acao:'irAgenda()'})})}
-  // 6) suspensas há mais de 30 dias
-  db.pac.filter(p=>p.sit==='suspenso'&&p.suspDesde).forEach(p=>{const n=Math.floor((parse(hoje)-parse(p.suspDesde))/864e5);
-    if(n>30)L.push({tipo:'lembr',ic:'⏸️',tit:esc(p.nome)+' suspensa há '+n+' dias',det:'Desde '+dBR(p.suspDesde)+'. Vale decidir se volta ou se sai da agenda; o horário fica preso enquanto isso.',acao:'irAgenda()'})});
-  // 7) backup: os dados ficam só neste aparelho
+  // 6) backup: os dados ficam só neste aparelho
   const ub=db.ultBackup,dias=ub?Math.floor((parse(hoje)-parse(ub))/864e5):null;
   if(ub==null||dias>=7)L.push({tipo:'lembr',ic:'💾',tit:ub?'Último backup há '+dias+' dias':'Nenhum backup salvo ainda',det:'Os dados ficam guardados só neste aparelho. Salve um backup pelo menos uma vez por semana e guarde o arquivo fora do tablet (Google Drive, e-mail).',acao:'backup()'});
   return L}
@@ -1059,6 +1056,6 @@ document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>
 
 let db_demoLimpar=0;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}carregar();migrarCal();semearFeriados();corrigirInicio();vincularGrupos();if(db_demoLimpar){Object.keys(db.reg).forEach(k=>{if(folgaDe(k.slice(0,10)))delete db.reg[k]});salvar()}irHoje();render();
 </script>
-<script>if('serviceWorker' in navigator){let rec=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rec)return;rec=true;location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()))}document.querySelectorAll('.brand p, header p').forEach((e,i)=>{if(!i)e.textContent+=' · versão v18'});</script>
+<script>if('serviceWorker' in navigator){let rec=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rec)return;rec=true;location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()))}document.querySelectorAll('.brand p, header p').forEach((e,i)=>{if(!i)e.textContent+=' · versão v19'});</script>
 </body>
 </html>
