@@ -328,14 +328,16 @@ body{position:relative;z-index:0}
 <div class="modal-bg" id="m-pac"><div class="modal">
   <h2 id="m-pac-t">Paciente</h2>
   <div class="field"><label>Nome</label><input id="f-nome"></div>
-  <div class="two">
+  <div class="two" id="f-single">
     <div class="field"><label>Dia da Semana</label><select id="f-dia"></select></div>
     <div class="field"><label>Horário</label><select id="f-hora"></select></div>
   </div>
+  <div class="field" id="f-multi" style="display:none"><label>Horários (toque em um ou mais horários vagos)</label><div id="f-vagos" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-height:300px;overflow:auto"></div><div class="sub" id="f-vagos-n" style="margin-top:6px"></div></div>
   <div class="two">
     <div class="field"><label>Valor da Sessão (R$)</label><input id="f-valor" type="number" step="0.01"></div>
-    <div class="field"><label>Situação</label><select id="f-sit"><option value="ativo">Ativa</option><option value="suspenso">Suspensa</option></select></div>
+    <div class="field"><label>Situação</label><select id="f-sit" onchange="campoSusp()"><option value="ativo">Ativa</option><option value="suspenso">Suspensa</option></select></div>
   </div>
+  <div class="field" id="f-susp-box" style="display:none"><label id="f-susp-lab">Suspensa desde</label><input id="f-susp" type="date"></div>
   <div class="field"><label>Início na Agenda (primeiro dia de atendimento)</label><input id="f-desde" type="date"></div>
   <div class="row" style="margin-top:6px">
     <button class="btn danger" id="m-pac-del" onclick="retirarPaciente()">Retirar da Agenda</button>
@@ -482,9 +484,10 @@ function irDia(ds){state.dia=ds;document.querySelector('nav button[data-tab=dia]
 /* ---------- ABA 1: agenda do dia ---------- */
 function irHoje(){let d=new Date();while(FDS(iso(d))&&folgaDe(iso(d)))d.setDate(d.getDate()+1);state.dia=iso(d);renderDia()}
 function moverDia(n){const d=parse(state.dia);do{d.setDate(d.getDate()+n)}while(FDS(iso(d))&&folgaDe(iso(d)));state.dia=iso(d);renderDia()}
+function suspensaEm(p,ds){return (p.sit==='suspenso'&&(!p.suspDesde||ds>=p.suspDesde))||(p.susp||[]).some(x=>ds>=x.de&&ds<=x.ate)}
 function itensDoDia(ds){
   const wd=parse(ds).getDay();
-  const fixos=db.pac.filter(p=>db.reg[ds+'|'+p.id]||(p.dia===wd&&(!p.desde||ds>=p.desde)&&(p.sit==='ativo'||(p.sit==='inativo'&&p.fim&&ds<p.fim)))).map(p=>({id:p.id,nome:p.nome,hora:horaPac(p),valor:p.valor}));
+  const fixos=db.pac.filter(p=>db.reg[ds+'|'+p.id]||(p.dia===wd&&(!p.desde||ds>=p.desde)&&!suspensaEm(p,ds)&&(p.sit==='ativo'||p.sit==='suspenso'||(p.sit==='inativo'&&p.fim&&ds<p.fim)))).map(p=>({id:p.id,nome:p.nome,hora:horaPac(p),valor:p.valor}));
   const av=db.avulsos.filter(a=>a.data===ds).map(a=>({id:a.id,nome:a.nome,hora:a.hora,valor:a.valor,tipo:a.tipo}));
   return fixos.concat(av).sort((a,b)=>a.hora.localeCompare(b.hora));
 }
@@ -603,14 +606,34 @@ function abrirPaciente(id,dia,slot){
   const fh=document.getElementById('f-hora');fh.innerHTML=opcoesHora(p.dia,p.slot);
   fd.onchange=()=>fh.innerHTML=opcoesHora(+fd.value,null);
   document.getElementById('f-valor').value=p.valor;document.getElementById('f-desde').value=p.desde||iso(new Date());document.getElementById('f-sit').value=p.sit==='inativo'?'ativo':p.sit;
+  state.pacAnt=id?p.sit:null;campoSusp();
+  // novo: escolher vários horários vagos de uma vez
+  document.getElementById('f-single').style.display=id?'':'none';document.getElementById('f-multi').style.display=id?'none':'';
+  if(!id){state.vSel=new Set(slot!=null?[dia+'-'+slot]:[]);desenharVagos()}
   document.getElementById('m-pac').classList.add('open');setTimeout(()=>document.getElementById('f-nome').focus(),50);
 }
+function campoSusp(){const sit=document.getElementById('f-sit').value,ant=state.pacAnt,p=editId&&db.pac.find(x=>x.id===editId);
+  const box=document.getElementById('f-susp-box'),lab=document.getElementById('f-susp-lab'),inp=document.getElementById('f-susp');
+  if(sit==='suspenso'){box.style.display='';lab.textContent='Suspensa desde (pode ser data passada)';inp.value=(p&&p.sit==='suspenso'&&p.suspDesde)||iso(new Date())}
+  else if(ant==='suspenso'){box.style.display='';lab.textContent='Voltou a ser atendida em';inp.value=iso(new Date())}
+  else box.style.display='none'}
+function desenharVagos(){let h='';for(let d=1;d<=5;d++){h+='<div><div class="sub" style="text-align:center;font-weight:700;margin-bottom:4px">'+DIAS[d]+'</div>';
+    grade(d).filter(x=>!x.almoco&&!x.bloq&&!db.pac.some(p=>p.dia===d&&p.slot===x.i&&p.sit!=='inativo')).forEach(x=>{const k=d+'-'+x.i;
+      h+='<button type="button" class="chip'+(state.vSel.has(k)?' on':'')+'" style="width:100%;margin-bottom:4px" onclick="state.vSel.has(\''+k+'\')?state.vSel.delete(\''+k+'\'):state.vSel.add(\''+k+'\');desenharVagos()">'+x.hora+'</button>'});h+='</div>'}
+  document.getElementById('f-vagos').innerHTML=h;const n=state.vSel.size;document.getElementById('f-vagos-n').textContent=n?n+(n>1?' horários escolhidos':' horário escolhido'):'Nenhum horário escolhido'}
 function salvarPaciente(){
+  if(!editId){const nome=document.getElementById('f-nome').value.trim();if(!nome)return toast('Informe o nome');if(!state.vSel.size)return toast('Escolha ao menos um horário');
+    const sit=document.getElementById('f-sit').value,base={nome,valor:+document.getElementById('f-valor').value||db.cfg.valor,sit,desde:document.getElementById('f-desde').value||iso(new Date()),suspDesde:sit==='suspenso'?(document.getElementById('f-susp').value||iso(new Date())):null};
+    const n=state.vSel.size;[...state.vSel].forEach(k=>{const[d,i]=k.split('-').map(Number);db.pac.push({id:uid(),...base,dia:d,slot:i})});
+    salvar();fechar('m-pac');render();toast(nome+' incluída em '+n+(n>1?' horários':' horário'));return}
   const nome=document.getElementById('f-nome').value.trim();const hv=document.getElementById('f-hora').value;
   if(!nome)return toast('Informe o nome');if(hv==='')return toast('Não há horário vago neste dia');
   const dados={nome,dia:+document.getElementById('f-dia').value,slot:+hv,valor:+document.getElementById('f-valor').value||db.cfg.valor,sit:document.getElementById('f-sit').value,desde:document.getElementById('f-desde').value||iso(new Date())};
   const ant=editId?db.pac.find(x=>x.id===editId):null;
-  dados.suspDesde=dados.sit==='suspenso'?((ant&&ant.sit==='suspenso'&&ant.suspDesde)||iso(new Date())):null;
+  const fs=document.getElementById('f-susp').value;
+  dados.suspDesde=dados.sit==='suspenso'?(fs||(ant&&ant.suspDesde)||iso(new Date())):null;
+  if(ant&&ant.sit==='suspenso'&&dados.sit==='ativo'&&ant.suspDesde){const volta=fs||iso(new Date()),v=parse(volta);v.setDate(v.getDate()-1); // guarda o período suspenso
+    if(iso(v)>=ant.suspDesde)dados.susp=(ant.susp||[]).concat([{de:ant.suspDesde,ate:iso(v)}])}
   if(editId)Object.assign(ant,dados);else db.pac.push({id:uid(),...dados});
   salvar();fechar('m-pac');render();toast(editId?'Paciente atualizada':'Paciente incluída');
 }
