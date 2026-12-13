@@ -192,7 +192,7 @@ body{position:relative;z-index:0}
     <div><h1>Consultório da Marcinha</h1><p>Terapia Ocupacional</p></div>
   </div>
   <div class="hdr-actions">
-    <button class="btn ghost" onclick="abrirConfig()">⚙️ Ajustes</button>
+    <button class="btn ghost" onclick="abrirConfig()">🧾 Imposto</button>
     <button class="btn ghost" onclick="atualizarApp()">🔄 Atualizar App</button>
     <button class="btn ghost" onclick="backup()">💾 Salvar Backup</button>
     <label class="btn ghost" style="cursor:pointer">📂 Abrir Backup<input type="file" accept=".json" hidden onchange="restaurar(this)"></label>
@@ -427,7 +427,7 @@ body{position:relative;z-index:0}
 
 <!-- modal config -->
 <div class="modal-bg" id="m-cfg"><div class="modal">
-  <h2>Ajustes</h2>
+  <h2>Imposto</h2>
   <div class="field"><label>Imposto</label><input id="c-imp" type="number" step="0.1" min="0" max="100"><div class="sub" style="margin-top:4px">Percentual descontado do bruto para chegar ao líquido.</div></div>
   <div class="row"><span class="spacer"></span><button class="btn" onclick="fechar('m-cfg')">Cancelar</button><button class="btn primary" onclick="salvarConfig()">Salvar</button></div>
 </div></div>
@@ -1108,7 +1108,7 @@ function renderChart(mesSel){
 
 /* ---------- ajustes e backup ---------- */
 function abrirConfig(){document.getElementById('c-imp').value=db.cfg.imposto;document.getElementById('m-cfg').classList.add('open')}
-function salvarConfig(){const im=+document.getElementById('c-imp').value;if(!(im>=0&&im<100))return toast('Informe um imposto entre 0 e 99');db.cfg.imposto=im;salvar();fechar('m-cfg');render();toast('Ajustes salvos')}
+function salvarConfig(){const im=+document.getElementById('c-imp').value;if(!(im>=0&&im<100))return toast('Informe um imposto entre 0 e 99');db.cfg.imposto=im;salvar();fechar('m-cfg');render();toast('Imposto salvo')}
 function resetDemo(){if(!confirm('Apagar tudo e recarregar os dados de exemplo?'))return;db=demo();salvar();fechar('m-cfg');render()}
 async function atualizarApp(){ // busca a versão nova do app; os dados (localStorage) não são tocados
   try{await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})}catch(e){alert('Sem internet agora. Conecte-se e tente de novo; os dados continuam salvos.');return}
@@ -1131,6 +1131,6 @@ document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>
 
 let db_demoLimpar=0;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}carregar();migrarCal();semearFeriados();corrigirInicio();vincularGrupos();if(db_demoLimpar){Object.keys(db.reg).forEach(k=>{if(folgaDe(k.slice(0,10)))delete db.reg[k]});salvar()}irHoje();render();
 </script>
-<script>if('serviceWorker' in navigator){let rec=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rec)return;rec=true;location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()))}document.querySelectorAll('.brand p, header p').forEach((e,i)=>{if(!i)e.textContent+=' · versão v23'});</script>
+<script>if('serviceWorker' in navigator){let rec=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rec)return;rec=true;location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()))}document.querySelectorAll('.brand p, header p').forEach((e,i)=>{if(!i)e.textContent+=' · versão v24'});</script>
 </body>
 </html>
