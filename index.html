@@ -501,10 +501,10 @@ function renderCal(){
     if(i>=35&&fora)break;
     const fo=folgaDe(ds),wd=d.getDay(),fds=wd===0||wd===6;
     const it=itensDoDia(ds);let q='';
-    const fdsAb=fds&&!fo;
-    if(it.length&&!(fds&&fo)&&!(fo&&!it.some(x=>cobra(db.reg[ds+'|'+x.id])))){const real=it.filter(x=>cobra(db.reg[ds+'|'+x.id])).length;
+    const fdsAb=fds&&!fo,bloqDia=!fds&&!fo&&diaCfg(wd).bloq.length>=NSLOT;
+    if(it.length&&!bloqDia&&!(fds&&fo)&&!(fo&&!it.some(x=>cobra(db.reg[ds+'|'+x.id])))){const real=it.filter(x=>cobra(db.reg[ds+'|'+x.id])).length;
       q=ds<hoje?real+' de '+it.length+' realizadas':ds===hoje?it.length+' hoje · '+real+' feitas':it.length+' agendadas'}
-    h+='<div class="d'+(fora?' out':'')+(fds?' fds':'')+(ds===hoje?' hoje':'')+(fo&&!fds?(fo.tipo==='Férias'?' vac':' fer'):'')+(fo&&fds&&fo.tipo!=='Fim de Semana'?(fo.tipo==='Férias'?' vac':' fer'):'')+(fdsAb?' fdsab':'')+'" onclick="abrirDiaCal(\''+ds+'\')">'+
+    h+='<div class="d'+(fora?' out':'')+(fds||bloqDia?' fds':'')+(ds===hoje?' hoje':'')+(fo&&!fds?(fo.tipo==='Férias'?' vac':' fer'):'')+(fo&&fds&&fo.tipo!=='Fim de Semana'?(fo.tipo==='Férias'?' vac':' fer'):'')+(fdsAb?' fdsab':'')+'" onclick="abrirDiaCal(\''+ds+'\')">'+
       '<span class="n">'+d.getDate()+'</span>'+(fdsAb?'<span class="t" style="color:var(--mint)">Aberto</span>':'')+(fo&&fo.tipo!=='Fim de Semana'?'<span class="t">'+(fo.desc&&fo.desc.toLowerCase().startsWith(fo.tipo.toLowerCase())?esc(fo.desc):fo.tipo+(fo.desc?' · '+esc(fo.desc):''))+'</span>':'')+(q?'<span class="q">'+q+'</span>':'')+
       '</div>'}
   document.getElementById('cal').innerHTML=h;
@@ -1131,6 +1131,6 @@ document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>
 
 let db_demoLimpar=0;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}carregar();migrarCal();semearFeriados();corrigirInicio();vincularGrupos();if(db_demoLimpar){Object.keys(db.reg).forEach(k=>{if(folgaDe(k.slice(0,10)))delete db.reg[k]});salvar()}irHoje();render();
 </script>
-<script>if('serviceWorker' in navigator){let rec=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rec)return;rec=true;location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()))}document.querySelectorAll('.brand p, header p').forEach((e,i)=>{if(!i)e.textContent+=' · versão v24'});</script>
+<script>if('serviceWorker' in navigator){let rec=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rec)return;rec=true;location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()))}document.querySelectorAll('.brand p, header p').forEach((e,i)=>{if(!i)e.textContent+=' · versão v25'});</script>
 </body>
 </html>
