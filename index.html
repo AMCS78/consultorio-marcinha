@@ -898,8 +898,6 @@ function renderFin(){
   const pv=tot.P+tot.V;
   document.getElementById('fin-lado').innerHTML='<h3>Agenda e Capacidade</h3>'+
     barra('Ocupação da Semana',ativas+' de '+cap+' horários',ativas/cap)+
-    barra('Presencial',tot.P+(tot.P===1?' sessão':' sessões'),pv?tot.P/pv:0)+
-    barra('Atividade Guiada',tot.V+(tot.V===1?' sessão':' sessões'),pv?tot.V/pv:0)+
 
     '<div class="sub" style="margin-top:10px">Ticket médio líquido: <b style="color:var(--text)">'+brl(linhas.length?L/Math.max(1,pv):0)+'</b> por sessão realizada.</div>';
   renderChart(mes);
@@ -1133,6 +1131,6 @@ document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>
 
 let db_demoLimpar=0;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}carregar();migrarCal();semearFeriados();corrigirInicio();vincularGrupos();if(db_demoLimpar){Object.keys(db.reg).forEach(k=>{if(folgaDe(k.slice(0,10)))delete db.reg[k]});salvar()}irHoje();render();
 </script>
-<script>if('serviceWorker' in navigator){let rec=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rec)return;rec=true;location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()))}document.querySelectorAll('.brand p, header p').forEach((e,i)=>{if(!i)e.textContent+=' · versão v26'});</script>
+<script>if('serviceWorker' in navigator){let rec=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rec)return;rec=true;location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()))}document.querySelectorAll('.brand p, header p').forEach((e,i)=>{if(!i)e.textContent+=' · versão v27'});</script>
 </body>
 </html>
