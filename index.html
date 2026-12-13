@@ -347,6 +347,7 @@ body{position:relative;z-index:0}
   <div class="row" style="margin-top:6px">
     <button class="btn danger" id="m-pac-del" onclick="retirarPaciente()">Retirar da Agenda</button>
     <button class="btn" id="m-pac-del1" onclick="retirarPaciente(true)">Retirar só este Horário</button>
+    <button class="btn" id="m-pac-apg" onclick="apagarHorario(editId)">🗑️ Apagar (Lançado por Engano)</button>
     <button class="btn" id="m-pac-blq" onclick="bloquearDoModal()">🔒 Bloquear Horário</button>
     <span class="spacer"></span>
     <button class="btn" onclick="fechar('m-pac')">Cancelar</button>
@@ -634,7 +635,7 @@ function renderGrade(){const va=document.getElementById('vinc-aviso');
   const ret=db.pac.filter(p=>p.sit==='inativo'&&!p.remanejado).sort((a,b)=>(b.fim||'').localeCompare(a.fim||''));
   document.getElementById('ret-box').style.display=ret.length?'':'none';document.getElementById('ret-tit').textContent='Pacientes Retiradas ('+ret.length+')';
   let t='<tbody>';
-  ret.forEach(p=>{t+='<tr><td>'+esc(p.nome)+'</td><td class="sub">'+DIAS[p.dia]+' · '+horaPac(p)+'</td><td class="sub">'+(p.fim?'Retirada em '+dBR(p.fim):'Retirada')+'</td><td class="num"><button class="btn" onclick="reativar(\''+p.id+'\')">Reativar</button></td></tr>'});
+  ret.forEach(p=>{t+='<tr><td>'+esc(p.nome)+'</td><td class="sub">'+DIAS[p.dia]+' · '+horaPac(p)+'</td><td class="sub">'+(p.fim?'Retirada em '+dBR(p.fim):'Retirada')+'</td><td class="num"><button class="btn" onclick="reativar(\''+p.id+'\')">Reativar</button>'+(temMarcacao(p.id)?'':' <button class="btn" title="Horário lançado por engano" onclick="apagarHorario(\''+p.id+'\')">🗑️ Apagar</button>')+'</td></tr>'});
   document.getElementById('lista-pac').innerHTML=t+'</tbody>';
 }
 function opcoesHora(dia,atual){return grade(dia).filter(x=>!x.almoco&&(x.i===atual||(!x.bloq&&!db.pac.some(p=>p.dia===dia&&p.slot===x.i&&p.sit!=='inativo'&&p.id!==editId)))).map(x=>'<option value="'+x.i+'"'+(x.i===atual?' selected':'')+'>'+x.hora+'</option>').join('')}
@@ -659,7 +660,7 @@ function abrirPaciente(id,dia,slot){
   fd.onchange=()=>{fh.innerHTML=opcoesHora(+fd.value,null);mostrarRem()};fh.onchange=mostrarRem;state.pacOrig=id?p.dia+'-'+p.slot:null;
   document.getElementById('f-valor').value=p.valor;document.getElementById('f-desde').value=p.desde||iso(new Date());document.getElementById('f-sit').value=p.sit==='inativo'?'ativo':p.sit;
   state.pacAnt=id?p.sit:null;campoSusp();
-  const gr=id?doGrupo(p).filter(x=>x.id!==p.id):[],fv=document.getElementById('f-vinc');fv.style.display=gr.length?'':'none';document.getElementById('m-pac-del1').style.display=gr.length?'':'none';
+  const gr=id?doGrupo(p).filter(x=>x.id!==p.id):[],fv=document.getElementById('f-vinc');fv.style.display=gr.length?'':'none';document.getElementById('m-pac-del1').style.display=gr.length?'':'none';document.getElementById('m-pac-apg').style.display=id&&!temMarcacao(id)?'':'none';
   if(gr.length)fv.innerHTML='🔗 Mesmo paciente também em: '+gr.map(x=>DIAS[x.dia]+' '+horaPac(x)).join(', ')+'. Nome, valor, suspensão e retirada valem para todos. <a href="#" onclick="event.preventDefault();desvincular()">Desvincular este horário</a> (se for outra pessoa).';document.getElementById('f-rem').value=iso(new Date());mostrarRem();
   // novo: escolher vários horários vagos de uma vez
   document.getElementById('f-single').style.display=id?'':'none';document.getElementById('f-multi').style.display=id?'none':'';
@@ -699,6 +700,11 @@ function salvarPaciente(){
   else db.pac.push({id:uid(),...dados});
   salvar();fechar('m-pac');render();toast(editId?'Paciente atualizada':'Paciente incluída');
 }
+function temMarcacao(id){const f='|'+id;return Object.keys(db.reg).some(k=>k.endsWith(f))}
+function apagarHorario(id){const p=db.pac.find(x=>x.id===id);if(!p)return;if(temMarcacao(id))return toast('Este horário tem sessões marcadas; use Retirar');
+  if(!confirm('Apagar de vez '+p.nome+' · '+DIAS[p.dia]+' '+horaPac(p)+'? Use só para horário lançado por engano. Não há sessões marcadas nele.'))return;
+  db.pac=db.pac.filter(x=>x.id!==id);Object.keys(db.aj||{}).forEach(k=>{if(k.endsWith('|'+id))delete db.aj[k]});
+  salvar();fechar('m-pac');render();toast('Horário apagado')}
 function retirarPaciente(so){const p=db.pac.find(x=>x.id===editId),l=so?[p]:doGrupo(p),h=iso(new Date());l.forEach(x=>{x.sit='inativo';x.fim=h});salvar();fechar('m-pac');render();toast(p.nome+(so?': horário retirado':' retirada da agenda')+' (histórico mantido)')}
 function desvincular(){const p=db.pac.find(x=>x.id===editId);p.grupo=uid();salvar();abrirPaciente(editId);toast('Horário desvinculado')}
 function reativar(id){const p=db.pac.find(x=>x.id===id);if(db.pac.some(x=>x.id!==id&&x.dia===p.dia&&x.slot===p.slot&&x.sit!=='inativo')||diaCfg(p.dia).bloq.includes(p.slot)){abrirPaciente(id);return toast('O horário antigo está ocupado: escolha outro')}
@@ -773,7 +779,7 @@ function dadosFechamentoClinica(mes){
     const a=db.avulsos.find(x=>x.id===id);if(a){const g=grupo(a.tipo==='Extra'?'extra':'avaliacao',a.nome,a.valor),c=chave(wd,null);(g.dias[c]=g.dias[c]||[]).push(o)}});
   // agenda inteira: toda paciente com horário na agenda do mês aparece, mesmo sem atendimento
   const ini=mes+'-01',fim=fimMes(mes);
-  db.pac.filter(p=>(!p.desde||p.desde<=fim)&&(p.sit==='ativo'||p.sit==='suspenso'||(p.sit==='inativo'&&p.fim&&p.fim>ini))).forEach(p=>{
+  db.pac.filter(p=>(!p.desde||p.desde<=fim)&&(p.sit==='ativo'||p.sit==='suspenso'||(p.sit==='inativo'&&p.fim&&p.fim>ini&&Object.keys(db.reg).some(k=>k.startsWith(mes)&&k.endsWith('|'+p.id))))).forEach(p=>{
     const g=grupo('fixo',p.nome,p.valor),c=chave(p.dia,p);g.dias[c]=g.dias[c]||[]});
   // sessões já passadas sem marcação (só para alerta na tela; não vão para o Excel)
   const hoje=iso(new Date());
@@ -1056,6 +1062,6 @@ document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>
 
 let db_demoLimpar=0;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}carregar();migrarCal();semearFeriados();corrigirInicio();vincularGrupos();if(db_demoLimpar){Object.keys(db.reg).forEach(k=>{if(folgaDe(k.slice(0,10)))delete db.reg[k]});salvar()}irHoje();render();
 </script>
-<script>if('serviceWorker' in navigator){let rec=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rec)return;rec=true;location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()))}document.querySelectorAll('.brand p, header p').forEach((e,i)=>{if(!i)e.textContent+=' · versão v19'});</script>
+<script>if('serviceWorker' in navigator){let rec=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rec)return;rec=true;location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()))}document.querySelectorAll('.brand p, header p').forEach((e,i)=>{if(!i)e.textContent+=' · versão v20'});</script>
 </body>
 </html>
