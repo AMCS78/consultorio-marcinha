@@ -285,7 +285,7 @@ body{position:relative;z-index:0}
   <div class="cols">
     <div class="card">
       <h3>Líquido por Mês x Meta</h3>
-      <div class="legend"><span><i style="background:var(--rose-d)"></i>Líquido do Mês</span><span><i style="background:transparent;border-top:2px dashed var(--gold);height:0;border-radius:0"></i>Meta Líquida</span></div>
+      <div class="legend"><span><i style="background:var(--rose-d)"></i>Líquido do Mês</span><span id="leg-meta"><i style="background:transparent;border-top:2px dashed var(--gold);height:0;border-radius:0"></i>Meta Líquida</span></div>
       <div class="chartwrap" id="chart"><div class="tip" id="tip"></div></div>
       <details style="margin-top:8px"><summary class="sub" style="cursor:pointer">Ver como Tabela</summary><table id="chart-tab" style="margin-top:8px"></table></details>
     </div>
@@ -469,7 +469,8 @@ const horaPac=p=>horaSlot(p.dia,p.slot);
 const livresDia=d=>grade(d).filter(x=>!x.almoco&&!x.bloq&&!db.pac.some(p=>p.dia===d&&p.slot===x.i&&p.sit!=='inativo')).length;
 const capDia=d=>NSLOT-diaCfg(d).bloq.length;
 const fimHora=h=>{const[a,b]=h.split(':').map(Number);const t=a*60+b+DUR;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
-const liq=v=>v*(1-db.cfg.imposto/100);
+const impN=()=>+db.cfg.imposto||0,impTxt=()=>(db.cfg.imposto===''||db.cfg.imposto==null)?'—':String(db.cfg.imposto).replace('.',',')+'%',metaN=()=>+db.cfg.meta||0; // vazio = não informado (conta como 0)
+const liq=v=>v*(1-impN()/100);
 const uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2200)}
@@ -480,7 +481,7 @@ const cobra=s=>s==='P'||s==='V';
 
 /* ---------- dados de exemplo (nomes fictícios) ---------- */
 function demo(){ // versão de uso: começa do zero
-  return {cfg:{imposto:10,valor:132,meta:8560,dias:{1:{almoco:4,bloq:[]},2:{almoco:4,bloq:[]},3:{almoco:4,bloq:[]},4:{almoco:4,bloq:[]},5:{almoco:4,bloq:[]}}},pac:[],reg:{},cal:{},avulsos:[],hist:{}};
+  return {cfg:{imposto:'',valor:132,meta:'',dias:{1:{almoco:4,bloq:[]},2:{almoco:4,bloq:[]},3:{almoco:4,bloq:[]},4:{almoco:4,bloq:[]},5:{almoco:4,bloq:[]}}},pac:[],reg:{},cal:{},avulsos:[],hist:{}};
 }
 function carregar(){try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!db||!db.pac){db=demo();salvar()}}
 
@@ -542,7 +543,7 @@ function renderDia(){
   const fo=folgaDe(ds),bn=document.getElementById('dia-fechado');bn.style.display=fo?'block':'none';
   if(fo)bn.textContent='🏖️ '+fo.tipo+(fo.desc?' · '+fo.desc:'')+' — as sessões deste dia contam como Clínica Fechada / Férias na efetividade. Se houve atendimento, marque normalmente.';
   let prev=0,real=0,marc=0;
-  let h='<thead><tr><th>Horário</th><th>Paciente</th><th class="num">Valor</th><th class="num">Líquido (−'+db.cfg.imposto+'%)</th><th>Marcação</th></tr></thead><tbody>';
+  let h='<thead><tr><th>Horário</th><th>Paciente</th><th class="num">Valor</th><th class="num">Líquido (−'+impTxt()+')</th><th>Marcação</th></tr></thead><tbody>';
   let almocoFeito=false;
   const todos=it.concat(suspensosDoDia(ds)).sort((a,b)=>a.hora.localeCompare(b.hora));
   todos.forEach(i=>{
@@ -768,7 +769,7 @@ function renderFech(){
   h+='</tbody><tfoot><tr><td colspan="2">A Receber</td><td class="c">'+ses+'</td><td></td><td class="num">'+brl(total)+'</td></tr></tfoot>';
   document.getElementById('fech-tab').innerHTML=h;
   const fa=document.getElementById('fech-alerta');fa.style.display=nPend?'block':'none';if(nPend)fa.textContent='⚠️ '+nPend+(nPend>1?' sessões':' sessão')+' deste mês ainda sem marcação (destacadas abaixo). Clique aqui para ver as Pendências.';
-  document.getElementById('fech-kpis').innerHTML=kpi('Pacientes Atendidas',pacs)+kpi('Sessões Realizadas',ses)+kpi('A Receber',brl(total),'valor do fechamento',true)+kpi('Líquido (após Imposto)',brl(liq(total)),'−'+db.cfg.imposto+'% de imposto');
+  document.getElementById('fech-kpis').innerHTML=kpi('Pacientes Atendidas',pacs)+kpi('Sessões Realizadas',ses)+kpi('A Receber',brl(total),'valor do fechamento',true)+kpi('Líquido (após Imposto)',brl(liq(total)),(impN()?'−'+impTxt()+' de imposto':'imposto não informado'));
 }
 /* ---------- Excel no formato da clínica ---------- */
 function zipStore(files){ // files: [{name, data:Uint8Array}]
@@ -874,7 +875,7 @@ function exportarExcel(){
 function brutoMes(m){const c=consolidar(m);return c.tot.P+c.tot.V+c.tot.FJ+c.tot.NR?c.tot.bruto:(db.hist[m]||0)}
 function renderFin(){
   const mes=document.getElementById('fin-mes').value;if(!mes)return;
-  const {linhas,tot}=consolidar(mes);const meta=db.cfg.meta;
+  const {linhas,tot}=consolidar(mes);const meta=metaN();
   const atend=tot.P+tot.V+tot.FJ+tot.NR;const realiz=atend?(tot.P+tot.V)/atend:0;
   const L=liq(tot.bruto);
   // projeção: o que falta do mês pela agenda fixa x taxa de realização
@@ -884,7 +885,7 @@ function renderFin(){
   const ef=efetividade(mes+'-01',fimMes(mes));const efAno=efetividade(mes.slice(0,4)+'-01-01',mes.slice(0,4)+'-12-31').taxa;
   const mAtual=iso(new Date()).slice(0,7);renderEfet(state.efMes||mAtual);
   const capAno=renderCapAno(),efCap=efetividade(capAno+'-01-01',capAno+'-12-31').taxa,taxaCap=efCap!=null?efCap:efetividade(mAtual.slice(0,4)+'-01-01',mAtual.slice(0,4)+'-12-31').taxa;
-  renderCap(capAno===mAtual.slice(0,4)?mAtual:capAno+'-01',taxaCap,capAno);renderCLT(state.cltMes||(state.cltMes=mAtual));document.getElementById('c-imp').value=db.cfg.imposto;setFinSub(state.finSub||'resumo');
+  renderCap(capAno===mAtual.slice(0,4)?mAtual:capAno+'-01',taxaCap,capAno);renderCLT(state.cltMes||(state.cltMes=mAtual));document.getElementById('c-imp').value=db.cfg.imposto==null?'':db.cfg.imposto;setFinSub(state.finSub||'resumo');
   const taxaCob=ef.taxa!=null?ef.taxa:(efAno!=null?efAno:.85);
   const proj=L+liq(fut)*taxaCob;
   const ativas=db.pac.filter(p=>p.sit==='ativo').length,cap=[1,2,3,4,5].reduce((a,d)=>a+capDia(d),0);
@@ -892,7 +893,7 @@ function renderFin(){
 
   document.getElementById('fin-kpis').innerHTML=
     kpi('Líquido do Mês',brl(L),'bruto '+brl(tot.bruto),true)+
-    kpi('Meta Líquida',pct(meta?L/meta:0),brl(meta)+(L<meta?' · faltam '+brl(meta-L):' · meta batida 🎉'))+
+    (meta?kpi('Meta Líquida',pct(L/meta),brl(meta)+(L<meta?' · faltam '+brl(meta-L):' · meta batida 🎉')):kpi('Meta Líquida','—','não informada · preencha em Capacidade e Meta'))+
     kpi('Projeção do Mês',brl(proj),fut?'com a agenda restante':'mês encerrado')+
     kpi('Efetividade Total',ef.taxaTot==null?'—':pct(ef.taxaTot),ef.real+' realizados de '+ef.prog+' programados'+(ef.fech?' ('+ef.fech+' em dias fechados)':'')+' · Efetividade da Agenda '+(ef.taxa==null?'—':pct(ef.taxa))+' (só dias abertos)'+(ef.susp?' · '+ef.susp+' em suspensão':'')+(efAno!=null?' · Agenda no ano '+pct(efAno):'')+' · recebido '+brl(liq(ef.vReal))+' de '+brl(liq(ef.vProg))+' possíveis')+
     kpi('Sessões Realizadas',tot.P+tot.V,tot.P+' presenciais · '+tot.V+' em atividade guiada')+
@@ -1023,7 +1024,7 @@ function renderPend(){
     h+='<h3 style="margin:14px 0 4px">'+n+' <span class="sub">('+g.length+')</span></h3>'+(t==='marcar'?g.slice().reverse():g).map(x=>'<div class="pend-it"><span class="ic">'+x.ic+'</span><div class="tx"><b>'+x.tit+'</b><div class="sub">'+x.det+'</div></div><button class="btn" onclick="'+x.acao+'">Resolver</button></div>').join('')});
   document.getElementById('pend-lista').innerHTML=h||'<div class="empty" style="padding:20px;text-align:center">🎉 Nenhuma pendência. Tudo marcado!</div>'}
 function blocoMeta(mes,taxa,ativas){
-  const meta=db.cfg.meta||0,ano=+mes.slice(0,4),na=db.pac.filter(p=>p.sit!=='inativo'&&p.valor>0);
+  const meta=metaN(),ano=+mes.slice(0,4),na=db.pac.filter(p=>p.sit!=='inativo'&&p.valor>0);
   const vmin=na.length?Math.min(...na.map(p=>p.valor)):db.cfg.valor;
   let ab=0;for(let d=new Date(ano,0,1);d.getFullYear()===ano;d.setDate(d.getDate()+1)){const w=d.getDay();if(w&&w<6&&!folgaDe(iso(d)))ab++}
   const sem=ab/5/12,est=taxa==null,t=est?.85:taxa,porH=liq(vmin)*t*sem;
@@ -1042,10 +1043,10 @@ function blocoMeta(mes,taxa,ativas){
       else if(falta>bl.length)r+=' Mesmo liberando todos os '+bl.length+' horários bloqueados, faltariam '+(falta-bl.length)+' horários semanais: seria preciso rever a meta ou o valor da sessão.';
       else r+='<br><br>💡 Para alcançar a meta, seria preciso liberar '+B(falta+' horário'+(falta>1?'s':'')+' bloqueado'+(falta>1?'s':''))+' (e ocupá-'+(falta>1?'los':'lo')+'). Sugestão, começando pelos dias em que já há atendimento: '+sug.map(x=>DIAS[x.d]+' '+x.hora).join(', ')+'.'}}
   return '<div><h3 style="margin:0 0 8px">Meta Líquida e Horários Necessários</h3>'+
-    '<div class="row" style="gap:8px;margin-bottom:8px"><label class="sub" for="fin-meta">Meta Líquida Mensal (R$)</label><input id="fin-meta" type="number" step="100" min="0" style="width:130px" value="'+meta+'" onchange="db.cfg.meta=+this.value||0;salvar();renderFin()"></div>'+
+    '<div class="row" style="gap:8px;margin-bottom:8px"><label class="sub" for="fin-meta">Meta Líquida Mensal (R$)</label><input id="fin-meta" type="number" step="100" min="0" style="width:130px" value="'+(meta||'')+'" placeholder="—" onchange="db.cfg.meta=+this.value>0?+this.value:\'\';salvar();renderFin()"></div>'+
     '<div class="sub">'+r+'</div>'+
     '<div class="sub" style="margin-top:8px">Agenda atual: cerca de '+B(brl(atual))+' líquidos por mês.</div>'+
-    '<div class="note" style="margin-top:8px">Conta: meta ÷ (menor valor de sessão '+brl(vmin)+' × '+String(1-db.cfg.imposto/100).replace('.',',')+' × Efetividade da Agenda '+pct(t)+(est?' estimada, ainda sem histórico':' apurada no ano')+' × '+sem.toLocaleString('pt-BR',{maximumFractionDigits:2})+' semanas abertas por mês). As semanas abertas já descontam feriados, recessos e férias do ano, que, para PJ, são perda.</div></div>'}
+    '<div class="note" style="margin-top:8px">Conta: meta ÷ (menor valor de sessão '+brl(vmin)+' × '+String(1-impN()/100).replace('.',',')+' × Efetividade da Agenda '+pct(t)+(est?' estimada, ainda sem histórico':' apurada no ano')+' × '+sem.toLocaleString('pt-BR',{maximumFractionDigits:2})+' semanas abertas por mês). As semanas abertas já descontam feriados, recessos e férias do ano, que, para PJ, são perda.</div></div>'}
 function setFinSub(k){state.finSub=k;document.getElementById('fin-mes').style.display=k==='resumo'?'':'none';document.querySelectorAll('#fin-subs button').forEach(b=>b.classList.toggle('on',b.dataset.s===k));document.querySelectorAll('#p-financeiro .fsub').forEach(d=>d.style.display=d.dataset.s===k?'':'none');if((k==='efetividade'||k==='perdas')&&state.efG)graficoEfet(...state.efG)}
 addEventListener('resize',()=>{if(state.efG&&(state.finSub==='efetividade'||state.finSub==='perdas'))graficoEfet(...state.efG)});
 function renderCLT(mes){
@@ -1082,7 +1083,7 @@ function renderCap(mes,taxa,anoSel){
    ['Dias de Atendimento','dias de segunda a sexta com pelo menos um horário liberado na Agenda (dia todo bloqueado não conta).'],
    ['Vagas','soma dos horários liberados nesses dias, sem almoço e sem horários bloqueados.'],
    ['Capacidade Bruta','Vagas × menor valor de sessão, como se a agenda estivesse toda ocupada.'],
-   ['Capacidade Líquida','Capacidade Bruta menos o imposto de '+String(db.cfg.imposto).replace('.',',')+'%.'],
+   ['Capacidade Líquida',(impN()?'Capacidade Bruta menos o imposto de '+impTxt()+'.':'Capacidade Bruta menos o imposto (não informado: igual à Bruta).')],
    ['Dias Perdidos','feriados, recessos e férias que caem em dias de atendimento; para PJ, são perda.'],
    ['Perda Bruta Dias Perdidos','quanto as vagas desses dias renderiam, antes do imposto.'],
    ['Perda Líquida Dias Perdidos','a mesma perda, já sem o imposto.'],
@@ -1095,8 +1096,8 @@ function barraEf(v){if(v==null)return '—';return '<div class="row" style="gap:
 function barra(l,s,v){return '<div style="margin:12px 0"><div class="row"><span>'+l+'</span><span class="spacer"></span><span class="sub">'+s+' · '+pct(v)+'</span></div><div class="bar-h"><div style="width:'+Math.min(100,v*100)+'%"></div></div></div>'}
 function renderChart(mesSel){
   const fim=parse(mesSel+'-01');const meses=[];const mi=mesInicial();for(let i=11;i>=0;i--){const d=new Date(fim.getFullYear(),fim.getMonth()-i,1),m=iso(d).slice(0,7);if(m>=mi)meses.push(m)}if(!meses.length)meses.push(mesSel);
-  const vals=meses.map(m=>({m,v:liq(brutoMes(m))}));const meta=db.cfg.meta;
-  const W=640,H=250,pl=52,pr=10,pt=14,pb=28;const max=Math.max(meta,...vals.map(x=>x.v))*1.12;
+  const vals=meses.map(m=>({m,v:liq(brutoMes(m))}));const meta=metaN();document.getElementById('leg-meta').style.display=meta?'':'none';
+  const W=640,H=250,pl=52,pr=10,pt=14,pb=28;const max=Math.max(meta,...vals.map(x=>x.v),1000)*1.12;
   const bw=(W-pl-pr)/vals.length;const y=v=>pt+(H-pt-pb)*(1-v/max);
   let s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Líquido por mês">';
   const step=max>15000?5000:2500;
@@ -1107,18 +1108,18 @@ function renderChart(mesSel){
     s+='<rect x="'+(pl+i*bw)+'" y="'+pt+'" width="'+bw+'" height="'+(H-pt-pb)+'" fill="transparent" data-i="'+i+'"/>';
     s+='<text x="'+(bx+w/2)+'" y="'+(H-10)+'" fill="'+(sel?'#f6ebf3':'#8d7b98')+'" font-size="11" text-anchor="middle">'+MESES[+x.m.slice(5)-1].slice(0,3)+'</text>';
   });
-  s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(meta)+'" y2="'+y(meta)+'" stroke="#f0c27b" stroke-width="2" stroke-dasharray="6 5"/>';
+  if(meta)s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(meta)+'" y2="'+y(meta)+'" stroke="#f0c27b" stroke-width="2" stroke-dasharray="6 5"/>';
   s+='</svg>';
   const box=document.getElementById('chart');box.innerHTML='<div class="tip" id="tip"></div>'+s;
   const tip=document.getElementById('tip');
   box.querySelectorAll('rect[data-i]').forEach(r=>{r.onmousemove=e=>{const x=vals[+r.dataset.i];const b=box.getBoundingClientRect();
-    tip.innerHTML='<b>'+nomeMes(x.m)+'</b><br>Líquido: '+brl(x.v)+'<br>'+(x.v>=meta?'Acima':'Abaixo')+' da meta em '+brl(Math.abs(x.v-meta))+(db.hist[x.m]&&!consolidar(x.m).linhas.length?'<br><span style="color:#8d7b98">histórico da planilha</span>':'');
+    tip.innerHTML='<b>'+nomeMes(x.m)+'</b><br>Líquido: '+brl(x.v)+(meta?'<br>'+(x.v>=meta?'Acima':'Abaixo')+' da meta em '+brl(Math.abs(x.v-meta)):'')+(db.hist[x.m]&&!consolidar(x.m).linhas.length?'<br><span style="color:#8d7b98">histórico da planilha</span>':'');
     tip.style.display='block';tip.style.left=Math.min(e.clientX-b.left+12,b.width-190)+'px';tip.style.top=(e.clientY-b.top-10)+'px'};r.onmouseleave=()=>tip.style.display='none'});
-  document.getElementById('chart-tab').innerHTML='<tr><th>Mês</th><th class="num">Líquido</th><th class="num">vs Meta</th></tr>'+vals.map(x=>'<tr><td>'+nomeMes(x.m)+'</td><td class="num">'+brl(x.v)+'</td><td class="num">'+brl(x.v-meta)+'</td></tr>').join('');
+  document.getElementById('chart-tab').innerHTML='<tr><th>Mês</th><th class="num">Líquido</th><th class="num">vs Meta</th></tr>'+vals.map(x=>'<tr><td>'+nomeMes(x.m)+'</td><td class="num">'+brl(x.v)+'</td><td class="num">'+(meta?brl(x.v-meta):'—')+'</td></tr>').join('');
 }
 
 /* ---------- ajustes e backup ---------- */
-function salvarConfig(){const im=+document.getElementById('c-imp').value;if(!(im>=0&&im<100))return toast('Informe um imposto entre 0 e 99');db.cfg.imposto=im;salvar();render();toast('Imposto salvo')}
+function salvarConfig(){const v=document.getElementById('c-imp').value.trim(),im=+v;if(v!==''&&!(im>=0&&im<100))return toast('Informe um imposto entre 0 e 99 ou deixe vazio');db.cfg.imposto=v===''?'':im;salvar();render();toast('Imposto salvo')}
 async function atualizarApp(){ // busca a versão nova do app; os dados (localStorage) não são tocados
   try{await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})}catch(e){alert('Sem internet agora. Conecte-se e tente de novo; os dados continuam salvos.');return}
   try{if('serviceWorker' in navigator){const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}
@@ -1140,6 +1141,6 @@ document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>
 
 let db_demoLimpar=0;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}carregar();migrarCal();semearFeriados();corrigirInicio();vincularGrupos();if(db_demoLimpar){Object.keys(db.reg).forEach(k=>{if(folgaDe(k.slice(0,10)))delete db.reg[k]});salvar()}irHoje();render();
 </script>
-<script>if('serviceWorker' in navigator){let rec=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rec)return;rec=true;location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()))}document.querySelectorAll('.brand p, header p').forEach((e,i)=>{if(!i)e.textContent+=' · versão v28'});</script>
+<script>if('serviceWorker' in navigator){let rec=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rec)return;rec=true;location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()))}document.querySelectorAll('.brand p, header p').forEach((e,i)=>{if(!i)e.textContent+=' · versão v29'});</script>
 </body>
 </html>
