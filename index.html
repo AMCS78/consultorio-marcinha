@@ -770,6 +770,9 @@ function zipStore(files){ // files: [{name, data:Uint8Array}]
   return new Blob([...parts,...central,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
 const XX='xxxxxxxxxxxxx'; // linha da agenda sem atendimento no mês
+// horário retirado só entra se apareceu no Diário em algum dia do mês (programado ou marcado)
+function noDiarioMes(p,mes,ini,fim){if(Object.keys(db.reg).some(k=>k.startsWith(mes)&&k.endsWith('|'+p.id)))return true;
+  for(let d=parse(ini);iso(d)<=fim&&iso(d)<p.fim;d.setDate(d.getDate()+1))if(itensDoDia(iso(d)).some(i=>i.id===p.id))return true;return false}
 function dadosFechamentoClinica(mes){
   const grupos={avaliacao:{},extra:{},fixo:{}};
   const grupo=(sec,nome,valor)=>{const k=nome.trim().toLowerCase();return grupos[sec][k]||(grupos[sec][k]={nome:nome.trim(),valor,dias:{}})};
@@ -779,7 +782,7 @@ function dadosFechamentoClinica(mes){
     const a=db.avulsos.find(x=>x.id===id);if(a){const g=grupo(a.tipo==='Extra'?'extra':'avaliacao',a.nome,a.valor),c=chave(wd,null);(g.dias[c]=g.dias[c]||[]).push(o)}});
   // agenda inteira: toda paciente com horário na agenda do mês aparece, mesmo sem atendimento
   const ini=mes+'-01',fim=fimMes(mes);
-  db.pac.filter(p=>(!p.desde||p.desde<=fim)&&(p.sit==='ativo'||p.sit==='suspenso'||(p.sit==='inativo'&&p.fim&&p.fim>ini&&Object.keys(db.reg).some(k=>k.startsWith(mes)&&k.endsWith('|'+p.id))))).forEach(p=>{
+  db.pac.filter(p=>(!p.desde||p.desde<=fim)&&(p.sit==='ativo'||p.sit==='suspenso'||(p.sit==='inativo'&&p.fim&&p.fim>ini&&noDiarioMes(p,mes,ini,fim)))).forEach(p=>{
     const g=grupo('fixo',p.nome,p.valor),c=chave(p.dia,p);g.dias[c]=g.dias[c]||[]});
   // sessões já passadas sem marcação (só para alerta na tela; não vão para o Excel)
   const hoje=iso(new Date());
@@ -1062,6 +1065,6 @@ document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>
 
 let db_demoLimpar=0;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}carregar();migrarCal();semearFeriados();corrigirInicio();vincularGrupos();if(db_demoLimpar){Object.keys(db.reg).forEach(k=>{if(folgaDe(k.slice(0,10)))delete db.reg[k]});salvar()}irHoje();render();
 </script>
-<script>if('serviceWorker' in navigator){let rec=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rec)return;rec=true;location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()))}document.querySelectorAll('.brand p, header p').forEach((e,i)=>{if(!i)e.textContent+=' · versão v20'});</script>
+<script>if('serviceWorker' in navigator){let rec=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rec)return;rec=true;location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()))}document.querySelectorAll('.brand p, header p').forEach((e,i)=>{if(!i)e.textContent+=' · versão v21'});</script>
 </body>
 </html>
