@@ -564,7 +564,7 @@ function renderCal(){
     if(i>=35&&fora)break;
     const fo=folgaDe(ds),wd=d.getDay(),fds=wd===0||wd===6;
     const it=itensDoDia(ds);let q='';
-    const fdsAb=fds&&!fo,bloqDia=!fds&&!fo&&diaCfg(wd).bloq.length>=NSLOT;
+    const fdsAb=fds&&!fo,bloqDia=!fds&&!fo&&diaBloq(ds);
     if(it.length&&!bloqDia&&!(fds&&fo)&&!(fo&&!it.some(x=>cobra(db.reg[ds+'|'+x.id])))){const real=it.filter(x=>cobra(db.reg[ds+'|'+x.id])).length;
       q=ds<hoje?real+' de '+it.length+' realizadas':ds===hoje?it.length+' hoje · '+real+' feitas':it.length+' agendadas'}
     h+='<div class="d'+(fora?' out':'')+(fds||bloqDia?' fds':'')+(ds===hoje?' hoje':'')+(fo&&!fds?(fo.tipo==='Férias'?' vac':' fer'):'')+(fo&&fds&&fo.tipo!=='Fim de Semana'?(fo.tipo==='Férias'?' vac':' fer'):'')+(fdsAb?' fdsab':'')+'" onclick="abrirDiaCal(\''+ds+'\')">'+
@@ -674,17 +674,19 @@ function migrarCal(){ // períodos antigos (de–até) viram dias; Ponte vira Re
   delete db.folgas;salvar()}
 const FDS=ds=>{const w=parse(ds).getDay();return w===0||w===6};
 function folgaDe(ds){const c=db.cal&&db.cal[ds];if(c)return c.tipo==='Aberto'?null:c;return FDS(ds)?{tipo:'Fim de Semana',desc:''}:null}
-function abrirDiaCal(ds){state.calDia=ds;const d=parse(ds),c=(db.cal||{})[ds],fds=FDS(ds);
+const diaBloq=ds=>{const w=parse(ds).getDay();return w>=1&&w<=5&&diaCfg(w).bloq.length>=NSLOT}; // dia da semana com todos os horários bloqueados na Agenda = fechado
+function abrirDiaCal(ds){state.calDia=ds;const d=parse(ds),c=(db.cal||{})[ds],fds=FDS(ds),bq=diaBloq(ds);
   document.getElementById('dc-tit').textContent=DIAS[d.getDay()]+', '+d.getDate()+' de '+MESES[d.getMonth()].toLowerCase()+' de '+d.getFullYear();
-  const atual=c?c.tipo:(fds?'Fim de Semana':'Aberto');
-  const ops=(fds?[['Fim de Semana','🌙 Fechado (Fim de Semana)'],['Aberto','✅ Aberto']]:[['Aberto','✅ Aberto']]).concat([['Feriado','🎉 Feriado'],['Recesso','🧳 Recesso'],['Férias','🏖️ Férias']]);
+  const atual=c?c.tipo:(fds?'Fim de Semana':bq?'Bloqueado':'Aberto');
+  const ops=(fds?[['Fim de Semana','🌙 Fechado (Fim de Semana)'],['Aberto','✅ Aberto']]:bq?[['Bloqueado','🔒 Fechado (Bloqueado na Agenda)']]:[['Aberto','✅ Aberto']]).concat([['Feriado','🎉 Feriado'],['Recesso','🧳 Recesso'],['Férias','🏖️ Férias']]);
   document.getElementById('dc-ops').innerHTML=ops.map(([k,n])=>'<button class="chip'+(k===atual?' on':'')+'" data-k="'+k+'" onclick="document.querySelectorAll(\'#dc-ops .chip\').forEach(b=>b.classList.toggle(\'on\',b===this))">'+n+'</button>').join('');
   document.getElementById('dc-desc').value=c&&c.desc||'';
   const it=itensDoDia(ds);document.getElementById('dc-info').textContent=it.length?it.length+(it.length>1?' sessões neste dia.':' sessão neste dia.'):'Nenhuma sessão neste dia.';
+  if(bq)document.getElementById('dc-info').textContent+=' Todos os horários de '+DIAS[d.getDay()].toLowerCase()+' estão bloqueados na Agenda; para abrir este dia da semana, libere os horários na Agenda.';
   document.getElementById('m-cal').classList.add('open')}
 function salvarDiaCal(){const ds=state.calDia,b=document.querySelector('#dc-ops .chip.on');if(!b)return;const k=b.dataset.k,desc=document.getElementById('dc-desc').value.trim(),fds=FDS(ds);
   db.cal=db.cal||{};
-  if((k==='Aberto'&&!fds)||(k==='Fim de Semana'&&fds))delete db.cal[ds];else db.cal[ds]={tipo:k,desc:k==='Aberto'?'':desc};
+  if((k==='Aberto'&&!fds)||(k==='Fim de Semana'&&fds)||k==='Bloqueado')delete db.cal[ds];else db.cal[ds]={tipo:k,desc:k==='Aberto'?'':desc};
   salvar();fechar('m-cal');render();toast('Dia atualizado')}
 const dBR=ds=>ds.slice(8)+'/'+ds.slice(5,7)+'/'+ds.slice(0,4);
 function abrirAvulso(){document.getElementById('a-fim').textContent='Término às '+fimHora(document.getElementById('a-hora').value||'17:00');document.getElementById('a-nome').value='';document.getElementById('a-valor').value=db.cfg.valor;
@@ -1222,6 +1224,6 @@ addEventListener('resize',()=>{if(layPref()==='auto')aplicarLayout(true)});
 aplicarLayout(false);
 let db_demoLimpar=0;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}carregar();migrarCal();semearFeriados();corrigirInicio();vincularGrupos();if(db_demoLimpar){Object.keys(db.reg).forEach(k=>{if(folgaDe(k.slice(0,10)))delete db.reg[k]});salvar()}irHoje();render();
 </script>
-<script>if('serviceWorker' in navigator){let rec=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rec)return;rec=true;location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()))}document.querySelectorAll('.brand p, header p').forEach((e,i)=>{if(!i)e.textContent+=' · versão v30'});</script>
+<script>if('serviceWorker' in navigator){let rec=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rec)return;rec=true;location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()))}document.querySelectorAll('.brand p, header p').forEach((e,i)=>{if(!i)e.textContent+=' · versão v31'});</script>
 </body>
 </html>
